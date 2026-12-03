@@ -1,19 +1,6 @@
-"""Regenerate the editorial artwork and check its layout using Playwright."""
+"""Check the HTML edition and regenerate both PNGs with offline Chromium."""
 
-import os
-import sys
 from pathlib import Path
-
-# Use the unpacked runtime in /tmp when it exists (this workspace has no system
-# Chromium). Without it, a normal `playwright install` setup is used.
-for variable, location in [
-    ("PLAYWRIGHT_BROWSERS_PATH", "/tmp/dec3browser"),
-    ("LD_LIBRARY_PATH", "/tmp/dec3-runtime/usr/lib/x86_64-linux-gnu"),
-]:
-    if Path(location).is_dir():
-        os.environ.setdefault(variable, location)
-if Path("/tmp/dec3py").is_dir():
-    sys.path.append("/tmp/dec3py")
 
 from playwright.sync_api import sync_playwright
 
@@ -23,71 +10,96 @@ SIZE = 1024
 LAYOUT_CHECK = """
 () => {
     const problems = [];
-    const nodes = selector => [...document.querySelectorAll(selector)];
+    const sheet = document.querySelector('main');
+    const cards = [...sheet.querySelectorAll('article')];
     const bounds = element => element.getBoundingClientRect();
-    const counts = {article:15, '.plate':15, '.atlas text':15, '.brief':33, '.kpis div':6};
-    for (const [selector, expected] of Object.entries(counts)) {
-        if (nodes(selector).length !== expected) problems.push(selector + ' count');
-    }
-    const sheet = bounds(document.querySelector('main'));
-    if (sheet.width !== 1024 || sheet.height !== 1024) problems.push('Page exceeds 1024 × 1024: ' + sheet.height);
-    // Check actual ink layout boxes for text against their enclosing printed panels.
-    const walker = document.createTreeWalker(document.querySelector('main'), NodeFilter.SHOW_TEXT);
-    while (walker.nextNode()) {
-        const node = walker.currentNode;
-        if (!node.textContent.trim() || node.parentElement.closest('svg')) continue;
-        const panel = node.parentElement.closest('article,.brief,.atlas,.kpis>div,.audit>div,header,footer,main');
+    const within = (inner, outer) =>
+        inner.left >= outer.left - 1 && inner.right <= outer.right + 1 &&
+        inner.top >= outer.top - 1 && inner.bottom <= outer.bottom + 1;
+    const intersects = (a, b) =>
+        a.left < b.right - 1 && b.left < a.right - 1 &&
+        a.top < b.bottom - 1 && b.top < a.bottom - 1;
+
+    if (cards.length !== 8 || sheet.querySelectorAll('.hero').length !== 1)
+        problems.push('Expected one hero and seven supporting cards');
+    if (sheet.querySelector('img, svg image, canvas'))
+        problems.push('Unexpected raster artwork');
+    if (/29 NOV|30 NOV|01 DEC|02 DEC|Excluded pre-Dec/i.test(sheet.innerText))
+        problems.push('Excluded-events copy found');
+
+    const panels = [sheet.querySelector('header'), ...cards, sheet.querySelector('footer')];
+    const desktop = innerWidth === 1024;
+    if (desktop && (bounds(sheet).width !== 1024 || bounds(sheet).height !== 1024))
+        problems.push('Expected a 1024 × 1024 sheet');
+    if (document.documentElement.scrollWidth > innerWidth)
+        problems.push('Horizontal page overflow');
+
+    for (const [index, panel] of panels.entries()) {
         const outer = bounds(panel);
-        const range = new Range();
-        range.selectNodeContents(node);
-        for (const r of range.getClientRects()) {
-            if (r.left < outer.left - 1 || r.top < outer.top - 2 ||
-                r.right > outer.right + 1 || r.bottom > outer.bottom + 2)
-                problems.push('Text outside panel: ' + node.textContent);
+        if (!within(outer, bounds(sheet))) problems.push('Panel outside sheet: ' + panel.id);
+        if (panels.slice(index + 1).some(other => intersects(outer, bounds(other))))
+            problems.push('Overlapping panel: ' + panel.id);
+
+        const art = panel.querySelectorAll('svg');
+        if (panel.tagName === 'ARTICLE' && art.length !== 1)
+            problems.push('Expected one illustration in ' + panel.id);
+        const walker = document.createTreeWalker(panel, NodeFilter.SHOW_TEXT);
+        while (walker.nextNode()) {
+            const node = walker.currentNode;
+            if (!node.textContent.trim() || node.parentElement.closest('svg')) continue;
+            const range = new Range();
+            range.selectNodeContents(node);
+            for (const box of range.getClientRects()) {
+                if (!within(box, outer)) problems.push('Clipped text: ' + node.textContent);
+                if ([...art].some(svg => intersects(box, bounds(svg))))
+                    problems.push('Illustration overlaps text: ' + node.textContent);
+            }
         }
     }
-    const intersects = (a,b) => a.left < b.right-.4 && a.right > b.left+.4 &&
-                                 a.top < b.bottom-.4 && a.bottom > b.top+.4;
-    for (const selector of ['article','.brief','.kpis>div','.key>span','.audit>div','.atlas g circle']) {
-        const items = nodes(selector).map(bounds);
-        for (let i=0; i<items.length; ++i)
-            for (let j=i+1; j<items.length; ++j)
-                if (intersects(items[i],items[j])) problems.push(selector + ' collision: ' + (i+1) + '/' + (j+1));
+
+    if (desktop && cards.length === 8) {
+        const rows = [cards.slice(0, 2), cards.slice(2, 5), cards.slice(5)];
+        for (const row of rows) {
+            if (!row.every((card, index) =>
+                bounds(card).top === bounds(row[0]).top &&
+                (index === 0 || bounds(card).left > bounds(row[index - 1]).left)))
+                problems.push('Unexpected story arrangement');
+        }
+        if (bounds(cards[0]).width <= 2 * bounds(cards[1]).width)
+            problems.push('Hero must span two columns and their gutter');
     }
-    for (const article of nodes('article')) {
-        if (intersects(bounds(article.querySelector('svg')), bounds(article.querySelector('.story'))))
-            problems.push('Art overlaps copy');
-        if (intersects(bounds(article.querySelector('.story')), bounds(article.querySelector('.meta'))))
-            problems.push('Copy overlaps metadata');
-        const summary = article.querySelector('.story p');
-        if (summary.offsetHeight > 2.2 * parseFloat(getComputedStyle(summary).lineHeight))
-            problems.push('Summary exceeds two lines: ' + summary.textContent);
-    }
-    if (nodes('img, svg image, canvas').length) problems.push('Unexpected raster element');
     return problems;
 }
 """
 
 
+def checked_page(browser, width: int, scale: int = 1):
+    page = browser.new_page(
+        viewport={"width": width, "height": SIZE},
+        device_scale_factor=scale,
+        offline=True,
+    )
+    page.goto((ROOT / "broadsheet.html").as_uri())
+    page.evaluate("document.fonts.ready")
+    problems = page.evaluate(LAYOUT_CHECK)
+    if problems:
+        raise ValueError(f"Viewport {width}px\n" + "\n".join(problems))
+    return page
+
+
 def render() -> None:
     with sync_playwright() as playwright:
         browser = playwright.chromium.launch()
-        for scale, filename in [(1, "entry.png"), (3, "broadsheet-3072.png")]:
-            page = browser.new_page(
-                viewport={"width": SIZE, "height": SIZE}, device_scale_factor=scale
-            )
-            page.goto((ROOT / "broadsheet.html").as_uri())
-            page.evaluate("document.fonts.ready")
-            problems = page.evaluate(LAYOUT_CHECK)
-            if problems:
-                raise ValueError("\n".join(problems))
-            output = ROOT / filename
-            page.screenshot(path=str(output))
-            if scale == 1 and output.stat().st_size > 1024**2:
-                raise ValueError("Contest PNG exceeds 1 MiB")
-            print(f"{filename}: {SIZE * scale} × {SIZE * scale}, {output.stat().st_size:,} bytes")
+        checked_page(browser, 390).close()
+
+        for scale, filename in ((1, "entry.png"), (3, "broadsheet-3072.png")):
+            page = checked_page(browser, SIZE, scale)
+            png = page.screenshot(animations="disabled")
+            if scale == 1 and len(png) >= 1024**2:
+                raise ValueError("Contest PNG must be under 1 MiB")
+            (ROOT / filename).write_bytes(png)
+            print(f"{filename}: {SIZE * scale} × {SIZE * scale}, {len(png):,} bytes")
             page.close()
-        browser.close()
 
 
 if __name__ == "__main__":

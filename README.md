@@ -6,13 +6,13 @@ Entry for the [news-image-20261203 bounty](https://make.fun/bounty/news-image-20
 
 # The World in One Day
 
-An illustrated early edition for Thursday 3 December 2026, with a 02:40 UTC editorial cutoff. The 48 stories span eight geographic desks and two cross-regional desks for science and markets/sport. Map numbers refer to the illustrated cards. Pins locate a story’s setting or its reporting dateline.
+An illustrated global edition for Thursday 3 December 2026, with eight dispatches verified through 05:15 UTC. The lead follows Kim Jong Un’s state visit to China.
 
 - **entry.png** — the contest image, 1024 × 1024.
 - **broadsheet-3072.png** — the 3072 × 3072 reading copy.
-- **broadsheet.html** — the standalone edition with inline SVG illustrations, a Natural Earth public-domain land map, and clickable sources.
-- **sources.csv** — the 48 source records, their UTC publication or event times, printed copy, and eight earlier events excluded from the tally.
+- **broadsheet.html** — the standalone edition with inline SVG illustrations and linked headlines. The layout reflows for narrow screens.
+- **sources.csv** — each dispatch’s source, UTC publication or event time, date evidence, and published copy.
 
-Run `python main.py` in the competition runner. It copies the finished image to `/output/entry.png` using only the Python standard library. No network or browser is needed at judging time.
+Run `python main.py` to copy the checked-in PNG to `/output/entry.png` byte for byte. Pass a directory to use a different destination. The command uses the Python standard library and works offline.
 
-For editorial changes, edit the HTML and correspondingly update the source ledger. With Playwright for Python and its Chromium browser installed, `python render.py` checks the layout and regenerates both images. The edition uses DejaVu fonts.
+For editorial changes, update the HTML and source ledger together. With Playwright for Python, its headless Chromium, and DejaVu fonts installed, run `python render.py` to check the 390px and 1024px layouts and regenerate both PNGs offline.
