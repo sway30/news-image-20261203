@@ -20,46 +20,53 @@
     font-kerning: normal; -webkit-font-smoothing: antialiased; }
 
   .masthead { display: flex; justify-content: space-between; align-items: baseline;
-    border-top: 7px solid var(--ink); padding-top: 9px; }
+    border-top: 7px solid var(--ink); padding-top: 7px; }
   .masthead span { font-weight: 800; font-size: 20px; letter-spacing: .09em; }
   .masthead .date { font-size: 25px; letter-spacing: .04em; color: var(--accent); }
 
-  h1 { font-family: Newsreader, serif; font-weight: 700; font-size: 70px; line-height: .99;
-    letter-spacing: -.018em; margin-top: 14px; text-wrap: balance; }
-  .deck { font-size: 22px; line-height: 30px; margin-top: 10px; color: var(--soft); white-space: nowrap; }
+  h1 { font-family: Newsreader, serif; font-weight: 700; font-size: 42px; line-height: 48px;
+    letter-spacing: -.016em; margin-top: 5px; white-space: nowrap; }
+  .deck { font-size: 18px; line-height: 23px; color: var(--soft); white-space: nowrap; }
 
-  .kpis { display: grid; grid-template-columns: 1fr 1.16fr 1fr; margin-top: 14px;
+  .kpis { display: grid; grid-template-columns: 1fr 1.16fr 1fr; margin-top: 7px;
     border-top: 2px solid var(--ink); border-bottom: 1px solid var(--rule); }
-  .kpi { padding: 10px 14px 0; height: 154px; }
+  .kpi { padding: 5px 14px 0; height: 95px; }
   .kpi + .kpi { border-left: 1px solid var(--rule); }
   .kpi:first-child { padding-left: 0; }
   .kpi:last-child { padding-right: 0; }
-  .kicker { display: flex; align-items: center; gap: 9px; font-weight: 800; font-size: 17px;
-    letter-spacing: .06em; white-space: nowrap; }
-  .pin { display: inline-flex; flex: none; align-items: center; justify-content: center; width: 26px; height: 26px;
-    border-radius: 50%; background: var(--accent); color: #fff; font-size: 16px; font-weight: 800;
+  .kicker { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 15px;
+    line-height: 20px; letter-spacing: .06em; white-space: nowrap; }
+  .pin { display: inline-flex; flex: none; align-items: center; justify-content: center; width: 20px; height: 20px;
+    border-radius: 50%; background: var(--accent); color: #fff; font-size: 13px; line-height: 1; font-weight: 800;
     letter-spacing: 0; }
-  .figure { display: flex; align-items: center; justify-content: space-between; height: 68px; }
-  .number { font-weight: 800; font-size: 62px; letter-spacing: -.035em; line-height: 1; }
-  .figure svg { width: 52px; height: 52px; flex: none; }
-  .label { font-size: 18px; line-height: 21px; margin-top: 4px; }
+  .figure { display: flex; align-items: center; justify-content: space-between; height: 50px; }
+  .number { font-weight: 800; font-size: 44px; letter-spacing: -.035em; line-height: 1; }
+  .figure svg { width: 42px; height: 42px; flex: none; }
+  .label { font-size: 15px; line-height: 18px; white-space: nowrap; }
 
-  .atlas { margin-top: 6px; width: 928px; height: 368px; }
-  .atlas svg { display: block; width: 928px; height: 368px; }
+  .atlas { margin-top: 3px; width: 928px; height: 262px; }
+  .atlas svg { display: block; width: 928px; height: 262px; }
 
-  .key { display: grid; grid-template-columns: repeat(5, 1fr); border-top: 2px solid var(--ink);
-    margin-top: 6px; }
-  .item { padding: 9px 8px 0; height: 108px; }
-  .item + .item { border-left: 1px solid var(--rule); }
-  .item:first-child { padding-left: 0; }
-  .item:last-child { padding-right: 0; }
-  .item .kicker { font-size: 14px; letter-spacing: .02em; gap: 6px; }
-  .item .pin { width: 24px; height: 24px; font-size: 15px; }
-  .item p { font-family: Newsreader, serif; font-weight: 700; font-size: 21px; line-height: 22px;
-    margin-top: 6px; }
+  .wirehead { display: flex; justify-content: space-between; align-items: center; height: 25px; margin-top: 3px;
+    padding: 0 8px; background: var(--ink); color: var(--paper); font-weight: 800; letter-spacing: .08em; }
+  .wirehead span { font-size: 16px; }
+  .wirehead span + span { font-size: 12px; }
+  .columns { display: grid; grid-template-columns: repeat(3, 1fr); }
+  .column { padding: 0 9px; }
+  .column + .column { border-left: 1px solid var(--rule); }
+  .column:first-child { padding-left: 0; }
+  .column:last-child { padding-right: 0; }
+  .item { height: 38.6px; display: flex; align-items: center; }
+  .item + .item { border-top: 1px solid var(--rule); }
+  .item p { font-size: 14.5px; line-height: 17px; letter-spacing: -.004em; }
+  .item b { font-weight: 800; font-size: 12px; letter-spacing: .03em; color: var(--accent); white-space: nowrap;
+    margin-right: 2px; }
+  .item i { font-style: normal; font-size: 11.5px; color: var(--soft); white-space: nowrap; margin-left: 2px; }
+  .item .pin { width: 17px; height: 17px; font-size: 11px; margin-right: 4px; vertical-align: top; position: relative; top: 1px;
+    background: var(--ink); }
 
-  footer { margin-top: auto; border-top: 1px solid var(--ink); padding-top: 8px; display: flex;
-    justify-content: space-between; font-size: 14px; line-height: 18px; color: var(--soft); }
+  footer { margin-top: auto; border-top: 2px solid var(--ink); padding-top: 4px; display: flex;
+    justify-content: space-between; font-size: 12px; line-height: 15px; color: var(--soft); white-space: nowrap; }
   svg { fill: none; stroke-linecap: round; stroke-linejoin: round; }
 </style>
 </head>
@@ -71,7 +78,7 @@
   </div>
 
   <h1>Russia hits a Kyiv mall as daylight strikes mount</h1>
-  <p class="deck">Four died there on Thursday, a day after Russian strikes killed 24 civilians.</p>
+  <p class="deck">At least four died there Thursday, a day after Russian strikes killed at least 24.</p>
 
   <section class="kpis">
     <div class="kpi">
@@ -85,7 +92,7 @@
           <path d="M32 18V4M22 20L14 10M42 20L50 10" stroke="#C83228" stroke-width="4"/>
         </svg>
       </div>
-      <div class="label">civilians killed in three days<br>of Russian strikes, AP reports</div>
+      <div class="label">civilians killed in 3 days, AP reports</div>
     </div>
     <div class="kpi">
       <div class="kicker"><span class="pin">2</span>UNITED STATES</div>
@@ -98,7 +105,7 @@
           <path d="M52 32V45H39" stroke="#C83228" stroke-width="4.5"/>
         </svg>
       </div>
-      <div class="label">weekly jobless claims,<br>the lowest since 1969</div>
+      <div class="label">weekly jobless claims, lowest since 1969</div>
     </div>
     <div class="kpi">
       <div class="kicker"><span class="pin">3</span>AUSTRALIA</div>
@@ -113,38 +120,57 @@
           <path d="M47 5V8M47 34V37M60 21H63M32 21H34M56 12L59 9M56 30L59 33M38 12L36 10" stroke="#C83228"/>
         </svg>
       </div>
-      <div class="label">forecast in western Sydney<br>as heatwave warnings spread</div>
+      <div class="label">forecast for western Sydney</div>
     </div>
   </section>
 
   <div class="atlas">{{MAP}}</div>
 
-  <section class="key">
-    <div class="item">
-      <div class="kicker"><span class="pin">4</span>SAUDI ARABIA</div>
-      <p>Houthi missile<br>debris hurts<br>four in Riyadh</p>
-    </div>
-    <div class="item">
-      <div class="kicker"><span class="pin">5</span>SOUTH KOREA</div>
-      <p>Court upholds<br>ex-first lady’s<br>5-year term</p>
-    </div>
-    <div class="item">
-      <div class="kicker"><span class="pin">6</span>CHINA</div>
-      <p>North Korea’s<br>Kim wraps up<br>state visit</p>
-    </div>
-    <div class="item">
-      <div class="kicker"><span class="pin">7</span>WEST AFRICA</div>
-      <p>ECOWAS bloc<br>reports $873m<br>in unpaid dues</p>
-    </div>
-    <div class="item">
-      <div class="kicker"><span class="pin">8</span>SPACE</div>
-      <p>Europa Clipper<br>due to swing<br>past Earth</p>
+  <section class="wire">
+    <div class="wirehead"><span>DEC 3 GLOBAL WIRE</span><span>30 MORE STORIES · 4–12 ARE ON THE MAP</span></div>
+    <div class="columns">
+      <div class="column">
+        <div class="item"><p><span class="pin">4</span><b>SAUDI ARABIA</b> <span class="head">Houthi missile debris hurts four in Riyadh</span> <i>AJ</i></p></div>
+        <div class="item"><p><span class="pin">5</span><b>S. KOREA</b> <span class="head">Top court upholds ex-first lady’s 5-year term</span> <i>Yonhap</i></p></div>
+        <div class="item"><p><span class="pin">6</span><b>CHINA</b> <span class="head">North Korea’s Kim wraps up state visit</span> <i>Reuters</i></p></div>
+        <div class="item"><p><span class="pin">7</span><b>W. AFRICA</b> <span class="head">ECOWAS reports $873m in unpaid dues</span> <i>Africanews</i></p></div>
+        <div class="item"><p><span class="pin">8</span><b>SPACE</b> <span class="head">Europa Clipper due to swing past Earth</span> <i>NASA</i></p></div>
+        <div class="item"><p><span class="pin">9</span><b>INDIA</b> <span class="head">Upper house passes bill to enlarge parliament</span> <i>BBC</i></p></div>
+        <div class="item"><p><span class="pin">10</span><b>BRAZIL</b> <span class="head">Congress enacts public-security amendment</span> <i>G1</i></p></div>
+        <div class="item"><p><span class="pin">11</span><b>S. AFRICA</b> <span class="head">Ex-speaker’s graft verdict put off to January</span> <i>M&G</i></p></div>
+        <div class="item"><p><span class="pin">12</span><b>SPAIN</b> <span class="head">Conservatives and Vox open government talks</span> <i>G1</i></p></div>
+        <div class="item"><p><b>CLIMATE</b> <span class="head">UN: record-strength El Niño is already hurting</span> <i>UN News</i></p></div>
+      </div>
+      <div class="column">
+        <div class="item"><p><b>GERMANY</b> <span class="head">Russian envoy summoned over embassy damage</span> <i>BBC</i></p></div>
+        <div class="item"><p><b>EU · BORDERS</b> <span class="head">Justice ministers agree tighter Russian visas</span> <i>DW</i></p></div>
+        <div class="item"><p><b>UK · CYBER</b> <span class="head">Plan to bar schools, hospitals paying ransoms</span> <i>CNA</i></p></div>
+        <div class="item"><p><b>EU · TECH</b> <span class="head">Meta accused of failing to stop scam ads</span> <i>CNA</i></p></div>
+        <div class="item"><p><b>VATICAN</b> <span class="head">Abuse panel faults church’s help for survivors</span> <i>G1</i></p></div>
+        <div class="item"><p><b>RUSSIA–US</b> <span class="head">Moscow threatens tit-for-tat over held reporter</span> <i>G1</i></p></div>
+        <div class="item"><p><b>GAZA</b> <span class="head">Boy, 5, drowns as storm floods tent camps</span> <i>AJ</i></p></div>
+        <div class="item"><p><b>GAZA</b> <span class="head">Force expects up to 500 troops within 60 days</span> <i>G1</i></p></div>
+        <div class="item"><p><b>SAUDI–SYRIA</b> <span class="head">Syrian officers killed in naval exercise</span> <i>AJ</i></p></div>
+        <div class="item"><p><b>TURKEY</b> <span class="head">5.4 earthquake shakes central region</span> <i>G1</i></p></div>
+      </div>
+      <div class="column">
+        <div class="item"><p><b>NEPAL</b> <span class="head">3,915 missing in August flood declared dead</span> <i>DW</i></p></div>
+        <div class="item"><p><b>AUSTRALIA</b> <span class="head">Spy agency warns of Bondi copycat attack risk</span> <i>ABC</i></p></div>
+        <div class="item"><p><b>S. KOREA · FX</b> <span class="head">Won hits a 26-month high on the dollar</span> <i>Yonhap</i></p></div>
+        <div class="item"><p><b>AUTOS</b> <span class="head">Hyundai completes EV-only plant in Ulsan</span> <i>Yonhap</i></p></div>
+        <div class="item"><p><b>CULTURE</b> <span class="head">North Korean taekwon-do joins UNESCO list</span> <i>Yonhap</i></p></div>
+        <div class="item"><p><b>AI · CHIPS</b> <span class="head">Nvidia chief faces US Senate on China claims</span> <i>CNA</i></p></div>
+        <div class="item"><p><b>CRYPTO</b> <span class="head">Bitcoin falls 13% at one point on encryption fears</span> <i>DW</i></p></div>
+        <div class="item"><p><b>CANADA</b> <span class="head">Food prices seen up 1.5–3.5% in 2027</span> <i>CBC</i></p></div>
+        <div class="item"><p><b>GOLF</b> <span class="head">Five share first-round Australian Open lead</span> <i>BBC</i></p></div>
+        <div class="item"><p><b>FOOTBALL</b> <span class="head">Barcelona’s Yamal out until the new year</span> <i>BBC</i></p></div>
+      </div>
     </div>
   </section>
 
   <footer>
-    <span>Sources: AP · AAP · Al Jazeera · Yonhap · Reuters · Africanews · NASA</span>
-    <span>Thu 3 Dec 2026, as reported by 15:30 UTC</span>
+    <span>AJ Al Jazeera · M&amp;G Mail &amp; Guardian · G1 Globo · cards: AP, AAP · links: sources.csv</span>
+    <span>Thu 3 Dec 2026, as reported by 16:00 UTC</span>
   </footer>
 </main>
 </body>

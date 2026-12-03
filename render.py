@@ -4,6 +4,7 @@ Setup: npm install --ignore-scripts --no-package-lock
        pip install playwright pillow && playwright install chromium
 """
 
+import csv
 import json
 import math
 from pathlib import Path
@@ -14,23 +15,29 @@ from playwright.sync_api import sync_playwright
 ROOT = Path(__file__).resolve().parent
 SIZE = 1024
 SCALE = 2
-MAP_WIDTH, MAP_HEIGHT = 928, 368
-NORTH, SOUTH = 79.0, -56.0
+MAP_WIDTH, MAP_HEIGHT = 928, 262
+NORTH, SOUTH = 74.0, -56.5
+# The map may be widened this much beyond true Natural Earth proportions to fill its band.
+MAX_STRETCH = 1.25
 
 # Countries named by a pin are tinted.
 FOCUS = {"Ukraine", "United States of America", "Australia", "Saudi Arabia",
-         "South Korea", "China", "Nigeria"}
+         "South Korea", "China", "Nigeria", "India", "Brazil", "South Africa", "Spain"}
 
 # number: (longitude, latitude, pin offset in map pixels from that point)
 PINS = {
-    1: (30.5, 50.4, 0, -22),     # Kyiv
+    1: (30.5, 50.4, 14, -12),    # Kyiv
     2: (-98.0, 39.0, 0, 0),      # United States
-    3: (150.9, -33.8, 18, 18),   # western Sydney
-    4: (46.7, 24.7, 20, 18),     # Riyadh
-    5: (127.0, 37.5, 28, 4),     # Seoul
-    6: (117.2, 39.1, -14, -26),  # Tianjin
-    7: (7.5, 9.1, -12, 28),      # Abuja, ECOWAS seat
+    3: (150.9, -33.8, 24, 0),    # western Sydney
+    4: (46.7, 24.7, 10, 24),     # Riyadh
+    5: (127.0, 37.5, 34, 4),     # Seoul
+    6: (117.2, 39.1, -8, -30),   # Tianjin
+    7: (7.5, 9.1, -14, 18),      # Abuja, ECOWAS seat
     8: (0.0, 0.0, 0, 0),         # placed on the flyby arc below
+    9: (77.2, 28.6, 0, 6),       # New Delhi
+    10: (-47.9, -15.8, 0, 0),    # Brasilia
+    11: (28.2, -25.7, 0, 0),     # Pretoria
+    12: (-3.7, 40.4, -20, -8),   # Madrid
 }
 
 
@@ -48,9 +55,10 @@ def project(lon, lat):
     """Longitude and latitude to map pixels."""
     top = natural_earth(0, NORTH)[1]
     bottom = natural_earth(0, SOUTH)[1]
-    scale = min(MAP_WIDTH / (2 * natural_earth(180, 0)[0]), MAP_HEIGHT / (top - bottom))
+    scale = MAP_HEIGHT / (top - bottom)
+    stretch = min(MAX_STRETCH, MAP_WIDTH / (2 * natural_earth(180, 0)[0] * scale))
     x, y = natural_earth(lon, lat)
-    return MAP_WIDTH / 2 + x * scale, (top - y) * scale
+    return MAP_WIDTH / 2 + x * scale * stretch, (top - y) * scale
 
 
 def path(points, close=False):
@@ -110,8 +118,8 @@ def draw_map():
     if FOCUS - found:
         raise ValueError(f"Countries missing from the atlas: {FOCUS - found}")
 
-    # Europa Clipper's swing past Earth, drawn schematically across the Atlantic.
-    start, bend, end = project(-26, -40), project(-2, -12), project(-36, 20)
+    # Europa Clipper's swing past Earth, drawn schematically over the empty eastern Pacific.
+    start, bend, end = project(-150, -38), project(-112, -24), project(-142, 8)
     parts.append('<path d="M{:.1f} {:.1f} Q{:.1f} {:.1f} {:.1f} {:.1f}" stroke="#C83228" '
                  'stroke-width="2.6" stroke-dasharray="2 7"/>'.format(*start, *bend, *end))
     x, y = end
@@ -126,10 +134,10 @@ def draw_map():
         if dx or dy:
             parts.append(f'<path d="M{x:.1f} {y:.1f} L{px:.1f} {py:.1f}" stroke="#16181B" stroke-width="1.8"/>'
                          f'<circle cx="{x:.1f}" cy="{y:.1f}" r="3.2" fill="#16181B"/>')
-        parts.append(f'<circle class="marker" cx="{px:.1f}" cy="{py:.1f}" r="14" fill="#C83228" '
+        parts.append(f'<circle class="marker" cx="{px:.1f}" cy="{py:.1f}" r="15" fill="#C83228" '
                      'stroke="#F6F3EA" stroke-width="2.5"/>'
-                     f'<text x="{px:.1f}" y="{py + 6:.1f}" text-anchor="middle" fill="#fff" '
-                     f'font-family="Franklin" font-weight="800" font-size="17">{number}</text>')
+                     f'<text x="{px:.1f}" y="{py + 6.8:.1f}" text-anchor="middle" fill="#fff" '
+                     f'font-family="Franklin" font-weight="800" font-size="19">{number}</text>')
     parts.append("</svg>")
     return "".join(parts)
 
@@ -148,11 +156,13 @@ LAYOUT_CHECK = """
     const headline = document.querySelector('h1');
     const words = headline.textContent.trim().split(/\\s+/).length;
     if (words > 9) problems.push('Headline has ' + words + ' words');
-    if (box(headline).height > 2.2 * 70) problems.push('Headline exceeds two lines');
+    if (headline.scrollWidth > headline.clientWidth || box(headline).height > 50) problems.push('Headline exceeds one line');
     const deck = document.querySelector('.deck');
-    if (deck.scrollWidth > deck.clientWidth || box(deck).height > 31) problems.push('Deck exceeds one line');
-    if (all('.kpi').length !== 3 || all('.item').length !== 5) problems.push('Card count');
-    if (all('.marker').length !== 8) problems.push('Pin count');
+    if (deck.scrollWidth > deck.clientWidth || box(deck).height > 24) problems.push('Deck exceeds one line');
+    if (all('.kpi').length !== 3 || all('.item').length !== 30) problems.push('Card count');
+    for (const item of all('.item'))
+        if (box(item.querySelector('p')).height > 35) problems.push('Wire item over two lines: ' + item.textContent);
+    if (all('.marker').length !== 12) problems.push('Pin count');
 
     // Every run of text stays inside the 48px margin and inside its own panel, on the intended lines.
     const walker = document.createTreeWalker(document.querySelector('main'), NodeFilter.SHOW_TEXT);
@@ -163,21 +173,22 @@ LAYOUT_CHECK = """
         const range = new Range();
         range.selectNodeContents(node);
         const rects = [...range.getClientRects()];
-        const panel = box(parent.closest('.kpi, .item, .masthead, footer, main'));
+        const panel = box(parent.closest('.kpi, .item, .masthead, .wirehead, footer, main'));
         for (const r of rects) {
             if (r.left < 47 || r.right > 977 || r.top < 40 || r.bottom > 977)
                 problems.push('Outside the margin: ' + node.textContent);
             if (r.left < panel.left - 1 || r.right > panel.right + 1 || r.bottom > panel.bottom + 1)
                 problems.push('Outside its panel: ' + node.textContent);
         }
-        if (parent.closest('.kpi, .item, .masthead, footer') && rects.length > 1)
+        if (parent.closest('.kpi, .masthead, .wirehead, footer, b, i') && rects.length > 1)
             problems.push('Unplanned wrap: ' + node.textContent);
         runs.push(...rects.map(r => ({r, text: node.textContent, parent})));
     }
     for (let i = 0; i < runs.length; ++i)
         for (let j = i + 1; j < runs.length; ++j)
             // Serif line boxes are taller than their leading, so lines of one block may touch.
-            if (runs[i].parent !== runs[j].parent && overlaps(runs[i].r, runs[j].r, 2))
+            if (runs[i].parent !== runs[j].parent && !(runs[i].parent.closest('.item') &&
+                    runs[i].parent.closest('.item') === runs[j].parent.closest('.item')) && overlaps(runs[i].r, runs[j].r, 2))
                 problems.push('Text collision: ' + runs[i].text + ' / ' + runs[j].text);
 
     for (const figure of all('.figure'))
@@ -191,13 +202,25 @@ LAYOUT_CHECK = """
         for (let j = i + 1; j < markers.length; ++j)
             if (overlaps(m, markers[j])) problems.push('Pins collide: ' + (i + 1) + '/' + (j + 1));
     }
-    const blocks = all('.masthead, h1, .deck, .kpis, .atlas, .key, footer').map(box);
+    const blocks = all('.masthead, h1, .deck, .kpis, .atlas, .wire, footer').map(box);
     for (let i = 1; i < blocks.length; ++i)
         if (blocks[i].top < blocks[i - 1].bottom - 0.5) problems.push('Section ' + i + ' overlaps the one above');
     if (blocks.at(-1).bottom > 976.5) problems.push('Page overflows: ' + blocks.at(-1).bottom);
     return problems;
 }
 """
+
+
+def check_sources(headlines):
+    """Every wire headline has its own row in sources.csv, and the three cards have theirs."""
+    with open(ROOT / "sources.csv", newline="", encoding="utf-8") as handle:
+        rows = list(csv.DictReader(handle))
+    claims = [row["Printed claim"] for row in rows if row["Section"] == "Wire"]
+    problems = [f"No source row for: {text}" for text in headlines if text not in claims]
+    problems += [f"Source row not printed: {text}" for text in claims if text not in headlines]
+    if len(rows) - len(claims) != 3:
+        problems.append("sources.csv needs three card rows")
+    return problems
 
 
 def render():
@@ -214,6 +237,7 @@ def render():
         page.goto(page_file.as_uri())
         page.evaluate("document.fonts.ready")
         problems = page.evaluate(LAYOUT_CHECK)
+        problems += check_sources(page.eval_on_selector_all(".item .head", "nodes => nodes.map(n => n.textContent)"))
         page.screenshot(path=str(large))
         browser.close()
 
