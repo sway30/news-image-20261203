@@ -2,239 +2,150 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Thursday 3 December 2026 | The World in One Day</title>
+<title>The World in One Day: Thursday 3 December 2026</title>
+<!-- Template: `python render.py` fills the map placeholder and writes the PNGs. -->
 <style>
-  :root {
-    color-scheme: light;
-    --paper: #f8eedb;
-    --ink: #241d18;
-    --muted: #54443b;
-    --red: #8f382b;
-    --rule: #b7a68e;
-    --serif: "DejaVu Serif", Georgia, serif;
-    --sans: "DejaVu Sans", Arial, sans-serif;
-  }
-  * { box-sizing: border-box; }
-  body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--sans); }
-  main { width: min(100%, 1024px); margin: auto; padding: 22px 28px 16px; }
-  header { border-top: 5px solid var(--ink); border-bottom: 3px double var(--ink); text-align: center; padding: 8px 0 10px; }
-  header p, footer { margin: 0; font-size: 14px; font-weight: 700; letter-spacing: .1em; }
-  header p { color: var(--red); }
-  h1, h2 { font-family: var(--serif); letter-spacing: -.045em; margin: 0; }
-  h1 { font-size: 62px; line-height: 1.15; margin: 2px 0 4px; }
-  .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px 17px; margin-top: 16px; }
-  article { min-width: 0; }
-  .hero { grid-column: span 2; padding: 15px 16px 16px; background: #f1dfbd; border-top: 4px solid var(--red); display: flex; flex-direction: column; }
-  .kicker { color: var(--red); margin: 0; font-size: 13.5px; line-height: 18px; font-weight: 700; letter-spacing: .065em; }
-  .hero .kicker { font-size: 15px; }
-  .hero-layout { display: grid; grid-template-columns: 1.48fr 1fr; align-items: center; gap: 13px; flex: 1; margin-top: 10px; }
-  h2 { font-size: 32px; line-height: 1.015; }
-  .hero h2 { font-size: 44px; line-height: 1.02; }
-  .summary { margin: 7px 0 0; font-size: 18px; line-height: 1.2; }
-  .hero .summary { margin-top: 12px; font-size: 20px; line-height: 1.27; }
-  a { color: inherit; text-decoration: none; }
-  h2 a:hover, h2 a:focus-visible { text-decoration: underline; text-decoration-thickness: .07em; text-underline-offset: .11em; }
-  .art { display: block; width: 100%; height: auto; }
-  .hero .art { align-self: stretch; height: 100%; min-height: 0; }
-  .card { border-top: 1px solid var(--rule); padding-top: 8px; }
-  .card .art { margin: 6px 0 8px; }
-  #boca-cup .kicker { font-size: 11.5px; letter-spacing: 0; }
-  .top-card { border-top: 4px solid var(--ink); padding-top: 15px; }
-  .top-card .art { margin: 10px 0; }
-  .top-card h2 { font-size: 36px; }
-  .top-card .summary { font-size: 20px; }
-  footer { border-top: 3px double var(--ink); margin-top: 10px; padding-top: 7px; color: var(--muted); display: flex; gap: 10px; justify-content: space-between; }
-  @media (min-width: 1000px) {
-    main { height: 1024px; }
-    .grid { grid-template-rows: 317px 242px 242px; }
-  }
-  @media (max-width: 999px) {
-    h1 { font-size: clamp(32px, 6vw, 60px); }
-    .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .hero .art { max-height: 290px; }
-    .top-card { border-top-width: 1px; padding-top: 8px; }
-    .top-card .art { margin: 6px 0 8px; }
-    .top-card h2 { font-size: 32px; }
-    .top-card .summary { font-size: 18px; }
-  }
-  @media (max-width: 560px) {
-    main { padding: 14px; }
-    header p, footer { font-size: 11px; }
-    .grid, .hero-layout { grid-template-columns: minmax(0, 1fr); }
-    .hero { grid-column: 1; }
-    .hero .art { grid-row: 1; max-height: 220px; }
-    .hero h2 { font-size: 38px; }
-    .card .art { max-height: 125px; }
-  }
+  @font-face { font-family: Newsreader; font-weight: 700;
+    src: url(node_modules/@fontsource/newsreader/files/newsreader-latin-700-normal.woff2); }
+  @font-face { font-family: Franklin; font-weight: 500;
+    src: url(node_modules/@fontsource/libre-franklin/files/libre-franklin-latin-500-normal.woff2); }
+  @font-face { font-family: Franklin; font-weight: 800;
+    src: url(node_modules/@fontsource/libre-franklin/files/libre-franklin-latin-800-normal.woff2); }
+
+  :root { --paper: #F6F3EA; --ink: #16181B; --soft: #4A4C50; --rule: #BDB7A8; --accent: #C83228; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1024px; height: 1024px; background: var(--paper); }
+  main { width: 1024px; height: 1024px; padding: 48px; display: flex; flex-direction: column;
+    color: var(--ink); font-family: Franklin, sans-serif; font-weight: 500;
+    font-kerning: normal; -webkit-font-smoothing: antialiased; }
+
+  .masthead { display: flex; justify-content: space-between; align-items: baseline;
+    border-top: 7px solid var(--ink); padding-top: 9px; }
+  .masthead span { font-weight: 800; font-size: 20px; letter-spacing: .09em; }
+  .masthead .date { font-size: 25px; letter-spacing: .04em; color: var(--accent); }
+
+  h1 { font-family: Newsreader, serif; font-weight: 700; font-size: 70px; line-height: .99;
+    letter-spacing: -.018em; margin-top: 14px; text-wrap: balance; }
+  .deck { font-size: 22px; line-height: 30px; margin-top: 10px; color: var(--soft); white-space: nowrap; }
+
+  .kpis { display: grid; grid-template-columns: 1fr 1.16fr 1fr; margin-top: 14px;
+    border-top: 2px solid var(--ink); border-bottom: 1px solid var(--rule); }
+  .kpi { padding: 10px 14px 0; height: 154px; }
+  .kpi + .kpi { border-left: 1px solid var(--rule); }
+  .kpi:first-child { padding-left: 0; }
+  .kpi:last-child { padding-right: 0; }
+  .kicker { display: flex; align-items: center; gap: 9px; font-weight: 800; font-size: 17px;
+    letter-spacing: .06em; white-space: nowrap; }
+  .pin { display: inline-flex; flex: none; align-items: center; justify-content: center; width: 26px; height: 26px;
+    border-radius: 50%; background: var(--accent); color: #fff; font-size: 16px; font-weight: 800;
+    letter-spacing: 0; }
+  .figure { display: flex; align-items: center; justify-content: space-between; height: 68px; }
+  .number { font-weight: 800; font-size: 62px; letter-spacing: -.035em; line-height: 1; }
+  .figure svg { width: 52px; height: 52px; flex: none; }
+  .label { font-size: 18px; line-height: 21px; margin-top: 4px; }
+
+  .atlas { margin-top: 6px; width: 928px; height: 368px; }
+  .atlas svg { display: block; width: 928px; height: 368px; }
+
+  .key { display: grid; grid-template-columns: repeat(5, 1fr); border-top: 2px solid var(--ink);
+    margin-top: 6px; }
+  .item { padding: 9px 8px 0; height: 108px; }
+  .item + .item { border-left: 1px solid var(--rule); }
+  .item:first-child { padding-left: 0; }
+  .item:last-child { padding-right: 0; }
+  .item .kicker { font-size: 14px; letter-spacing: .02em; gap: 6px; }
+  .item .pin { width: 24px; height: 24px; font-size: 15px; }
+  .item p { font-family: Newsreader, serif; font-weight: 700; font-size: 21px; line-height: 22px;
+    margin-top: 6px; }
+
+  footer { margin-top: auto; border-top: 1px solid var(--ink); padding-top: 8px; display: flex;
+    justify-content: space-between; font-size: 14px; line-height: 18px; color: var(--soft); }
+  svg { fill: none; stroke-linecap: round; stroke-linejoin: round; }
 </style>
 </head>
 <body>
 <main>
-  <header>
-    <h1>Thursday 3 December 2026</h1>
-    <p>GLOBAL EDITION · THURSDAY 3 DECEMBER 2026 · 8 VERIFIED DISPATCHES</p>
-  </header>
+  <div class="masthead">
+    <span>THE WORLD IN ONE DAY</span>
+    <span class="date">THURSDAY 3 DECEMBER 2026</span>
+  </div>
 
-  <section class="grid" aria-label="Eight dispatches">
-    <article class="hero" id="china-visit">
-      <p class="kicker">TIANJIN, CHINA · GEOPOLITICS</p>
-      <div class="hero-layout">
-        <div>
-          <h2><a href="https://apnews.com/article/china-north-korea-kim-xi-state-visit-a2bbabdf72223ad88f66108a53c8280b">North Korea’s Kim ends China visit</a></h2>
-          <p class="summary">State media confirmed Kim Jong Un’s Tianjin stop. He and Xi Jinping pledged closer ties in Beijing.</p>
-        </div>
-        <svg class="art" viewBox="0 0 285 272" preserveAspectRatio="xMidYMid slice" role="img" aria-labelledby="train-title">
-          <title id="train-title">Kim’s green train on the tracks beneath a red sun</title>
-          <rect width="285" height="272" fill="#dfba82"/>
-          <circle cx="204" cy="78" r="54" fill="#aa4732"/>
-          <path d="M0 130 45 77l60 63 46-39 41 27 37-17 56 36v125H0Z" fill="#c39b6f"/>
-          <path d="M0 148 65 110l54 37 40-15 50 28 76-22v134H0Z" fill="#8c8666"/>
-          <path d="M0 185h285v87H0z" fill="#b1a27a"/>
-          <path d="M0 250 197 199h67L92 272H0Z" fill="#dfba82"/>
-          <path d="M0 249 210 194M78 272l184-78M0 260l37 12m-7-30 47 20m-9-30 45 15m-7-24 38 13m0-23 30 12m3-21 25 11" fill="none" stroke="#554938" stroke-width="4"/>
-          <path d="M0 136 202 102q19-4 38 8l26 20q8 6 8 16v24q0 13-13 21l-31 14L0 247Z" fill="#2b443a"/>
-          <path d="M0 142 203 108q18-3 36 8l23 17-36-7L0 166Z" fill="#54705a"/>
-          <path d="M0 199 226 151l48 8v9l-48-7L0 211Z" fill="#d9ac58"/>
-          <path d="M226 126q20 1 36 10l6 13-42-7Z" fill="#172d2a"/>
-          <path d="M0 172 45 163v24L0 197zm59-12 38-8v23l-38 8zm52-11 33-7v22l-33 7zm47-10 28-5v20l-28 7zm40-8 19-4v20l-19 4z" fill="#172d2a"/>
-          <path d="M0 175 41 167v6L0 182zm63-12 30-7v6l-30 7zm52-11 25-6v6l-25 6z" fill="#a9ad80"/>
-          <path d="M0 232 225 184l46-10q-2 11-15 17l-26 14L0 247Z" fill="#24342c"/>
-          <circle cx="253" cy="172" r="5" fill="#f5dc94"/>
-          <path d="M11 126h53m-43-9h28m196-38h40m-24-9h24" stroke="#f0d5a3" stroke-width="3"/>
+  <h1>Russia hits a Kyiv mall as daylight strikes mount</h1>
+  <p class="deck">Four died there on Thursday, a day after Russian strikes killed 24 civilians.</p>
+
+  <section class="kpis">
+    <div class="kpi">
+      <div class="kicker"><span class="pin">1</span>UKRAINE</div>
+      <div class="figure">
+        <span class="number">33+</span>
+        <!-- A struck shopping block -->
+        <svg viewBox="0 0 64 64" stroke="#16181B" stroke-width="3">
+          <path d="M6 58H58M10 58V26H30L26 36L36 40L32 26H54V58"/>
+          <path d="M18 36V42M18 48V52M46 36V42M46 48V52M28 58V48H36V58"/>
+          <path d="M32 18V4M22 20L14 10M42 20L50 10" stroke="#C83228" stroke-width="4"/>
         </svg>
       </div>
-    </article>
-
-    <article class="card top-card" id="korea-court">
-      <p class="kicker">SEOUL, SOUTH KOREA · JUSTICE</p>
-      <svg class="art" viewBox="0 9 300 100" role="img" aria-labelledby="scales-title">
-        <title id="scales-title">Scales of justice with a luxury handbag</title>
-        <rect width="300" height="116" fill="#e6c9ad"/>
-        <circle cx="138" cy="60" r="43" fill="#f3debc"/>
-        <path d="M139 24v78m-32 0h65m-95-64 123-10m-116 10-23 43h48L84 38m109-9-22 41h47l-25-41" fill="none" stroke="#553b30" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
-        <circle cx="139" cy="27" r="7" fill="#9d493b"/>
-        <path d="M58 79h54q-7 18-28 18T58 79m110-11h53q-7 18-28 18t-25-18" fill="#9d493b"/>
-        <path d="M186 52v-7a8 8 0 0 1 16 0v7" fill="none" stroke="#553b30" stroke-width="3"/>
-        <path d="M182 50h25l4 19h-33Z" fill="#57372c"/>
-        <path d="M181 53h27l-6 8h-15Z" fill="#c78258"/>
-        <circle cx="194" cy="60" r="2" fill="#f3debc"/>
-        <path d="M0 106h300" stroke="#b88b73" stroke-width="2"/>
-      </svg>
-      <h2><a href="https://apnews.com/article/south-korea-kim-keon-hee-prison-gifts-874fa43cb39ad60ebffcd7fc0a6b8951">Kim Keon Hee loses appeal</a></h2>
-      <p class="summary">South Korea’s top court upheld her five-year term in the luxury-gifts case.</p>
-    </article>
-
-    <article class="card" id="japan-services">
-      <p class="kicker">TOKYO, JAPAN · ECONOMY</p>
-      <svg class="art" viewBox="0 0 300 80" role="img" aria-labelledby="pmi-title">
-        <title id="pmi-title">A yen coin and a chart showing Japan’s services index easing</title>
-        <rect width="300" height="80" fill="#e5cfbe"/>
-        <circle cx="60" cy="41" r="28" fill="#b34f40"/>
-        <circle cx="60" cy="41" r="22" fill="none" stroke="#f5d7b3" stroke-width="1.5"/>
-        <path d="m50 27 10 13 10-13M60 40v16M51 41h18m-18 6h18" fill="none" stroke="#fff0d5" stroke-width="3"/>
-        <path d="M105 61h162m-162-20h162m-162-20h162" stroke="#bf9e8d" stroke-width="1"/>
-        <path d="M128 30h36l56 20h43" fill="none" stroke="#7f372d" stroke-width="4" stroke-linejoin="round"/>
-        <circle cx="263" cy="50" r="6" fill="#7f372d"/>
-      </svg>
-      <h2><a href="https://www.channelnewsasia.com/business/japans-services-expansion-slows-six-month-low-november-pmi-shows-6600746">Japan’s services growth slows</a></h2>
-      <p class="summary">The November index fell to 50.9, a six-month low.</p>
-    </article>
-
-    <article class="card" id="australia-heat">
-      <p class="kicker">SYDNEY, AUSTRALIA · WEATHER</p>
-      <svg class="art" viewBox="0 0 300 80" role="img" aria-labelledby="heat-title">
-        <title id="heat-title">A blazing sun over dry hills beside a thermometer</title>
-        <rect width="300" height="80" fill="#f0d194"/>
-        <circle cx="116" cy="37" r="27" fill="#be552b"/>
-        <path d="M0 57 66 42l53 16 50-6 66 9 65-14v33H0Z" fill="#be814e"/>
-        <path d="m0 67 68-9 52 9 54-6 126 12v7H0Z" fill="#9a563d"/>
-        <path d="M217 16a8 8 0 0 1 16 0v33a15 15 0 1 1-16 0Z" fill="#f9edc9" stroke="#86452e" stroke-width="3"/>
-        <path d="M225 25v32" stroke="#aa422c" stroke-width="6" stroke-linecap="round"/>
-        <circle cx="225" cy="60" r="8" fill="#aa422c"/>
-        <path d="M238 22h11m-11 9h7m-7 9h11M12 27h42m-22-7h36m95 5h26" stroke="#fff0c5" stroke-width="2"/>
-      </svg>
-      <h2><a href="https://www.theguardian.com/australia-news/2026/dec/03/australia-extreme-weather-warning-summer-heatwave-wa-sa-nt-qld-nsw">Australia swelters as fire bans begin</a></h2>
-      <p class="summary">Forecasters put parts of the mainland above 40°C.</p>
-    </article>
-
-    <article class="card" id="hyundai-ev">
-      <p class="kicker">ULSAN, S. KOREA · TECHNOLOGY</p>
-      <svg class="art" viewBox="0 0 300 80" role="img" aria-labelledby="ev-title">
-        <title id="ev-title">An electric SUV on a factory line beneath a robot arm</title>
-        <rect width="300" height="80" fill="#c6d5bd"/>
-        <path d="M0 63h300v17H0Z" fill="#8fa48c"/>
-        <path d="M20 62h258" stroke="#486557" stroke-width="4"/>
-        <path d="M24 72h252" stroke="#c6d5bd" stroke-width="3" stroke-dasharray="11 9"/>
-        <path d="M43 62V32l43-19 31 11" fill="none" stroke="#3a6959" stroke-width="11" stroke-linejoin="round"/>
-        <circle cx="43" cy="32" r="7" fill="#214a40"/>
-        <circle cx="86" cy="13" r="6" fill="#214a40"/>
-        <path d="m114 21 7 4 4 10m-4-10 9-1" stroke="#214a40" stroke-width="4" fill="none" stroke-linecap="round"/>
-        <path d="m94 45 33-4 25-19h54l31 20 27 5 7 14H93Z" fill="#315e54"/>
-        <path d="m133 41 22-15h23v15Zm51-15h20l24 15h-44Z" fill="#e3ebce"/>
-        <path d="M101 49h16m139 1h9" stroke="#e5b85d" stroke-width="3"/>
-        <path d="m171 45-6 9h6l-2 7 10-10h-7l3-6Z" fill="#f0d58a"/>
-        <circle cx="131" cy="60" r="10" fill="#233d36"/><circle cx="236" cy="60" r="10" fill="#233d36"/>
-        <circle cx="131" cy="60" r="4" fill="#b5c7aa"/><circle cx="236" cy="60" r="4" fill="#b5c7aa"/>
-      </svg>
-      <h2><a href="https://en.yna.co.kr/view/AEN20261203003600320">Hyundai opens EV plant in Ulsan</a></h2>
-      <p class="summary">The factory can build 200,000 electric cars a year.</p>
-    </article>
-
-    <article class="card" id="chiapas-quake">
-      <p class="kicker">CHIAPAS, MEXICO · SEISMOLOGY</p>
-      <svg class="art" viewBox="0 0 300 80" role="img" aria-labelledby="quake-title">
-        <title id="quake-title">A seismic trace over a cross-section of the Chiapas coast</title>
-        <rect width="300" height="80" fill="#bed5cb"/>
-        <path d="M0 39h182l45-14 37 2 36-11v64H0Z" fill="#4f887d"/>
-        <path d="M0 63h94l65-13 68-25 37 2 36-11v64H0Z" fill="#c2956b"/>
-        <path d="m0 72 90-4 80-14 61-20 31 3 38-13v56H0Z" fill="#946851"/>
-        <path d="M22 30h78l9-9 9 17 11-27 13 33 10-21 10 7h32" fill="none" stroke="#21463e" stroke-width="3" stroke-linejoin="round"/>
-        <circle cx="130" cy="63" r="8" fill="none" stroke="#ffdfaa" stroke-width="2"/>
-        <circle cx="130" cy="63" r="3" fill="#ffdfaa"/>
-      </svg>
-      <h2><a href="https://earthquake.usgs.gov/earthquakes/eventpage/us6000uf8m">Quake strikes off Mexico’s Chiapas</a></h2>
-      <p class="summary">USGS measured a magnitude 4.4 near Puerto Madero.</p>
-    </article>
-
-    <article class="card" id="england-universities">
-      <p class="kicker">ENGLAND, UK · EDUCATION</p>
-      <svg class="art" viewBox="0 0 300 80" role="img" aria-labelledby="fees-title">
-        <title id="fees-title">Graduation cap, diploma and falling fee income</title>
-        <rect width="300" height="80" fill="#dfc8be"/>
-        <path d="M45 41v15q27 21 55 0V41Z" fill="#402e39"/>
-        <path d="m18 34 54-18 57 18-57 18Z" fill="#614457"/>
-        <path d="m72 34 37 8v17" stroke="#d8a65b" stroke-width="3" fill="none"/>
-        <circle cx="109" cy="60" r="4" fill="#d8a65b"/>
-        <path d="m140 47 49-15 8 24-49 15Z" fill="#f6e5c9"/>
-        <ellipse cx="193" cy="44" rx="6" ry="12" transform="rotate(-17 193 44)" fill="#baa489"/>
-        <path d="m165 40 8 24m-5-14-4 19 12-11" stroke="#9b4f4f" stroke-width="3" fill="none"/>
-        <path d="m214 21 12 13 13-4 28 29m-18 0h18V42" stroke="#814557" fill="none" stroke-width="5" stroke-linejoin="round"/>
-      </svg>
-      <h2><a href="https://www.theguardian.com/education/2026/dec/03/universities-england-14bn-loss-fall-international-students-ofs">England’s £1.4bn university gap</a></h2>
-      <p class="summary">Falling fees put 15 universities under acute financial strain.</p>
-    </article>
-
-    <article class="card" id="boca-cup">
-      <p class="kicker">SANTIAGO DEL ESTERO, ARGENTINA · SPORT</p>
-      <svg class="art" viewBox="0 0 300 80" role="img" aria-labelledby="cup-title">
-        <title id="cup-title">A gold football trophy and ball against Boca’s blue and yellow colors</title>
-        <rect width="300" height="80" fill="#29445b"/>
-        <path d="M0 28h300v19H0Z" fill="#3b5e74"/>
-        <path d="M0 64h300v16H0Z" fill="#233747"/>
-        <path d="M133 20h-18v9q0 19 22 20m32-29h18v9q0 19-22 20" fill="none" stroke="#e4b45e" stroke-width="5"/>
-        <path d="M128 13h46l-3 21q-2 12-16 17v11h13v8h-34v-8h13V51q-14-5-16-17Z" fill="#efc36b"/>
-        <path d="M135 18h32m-28 7v10q1 6 7 8" fill="none" stroke="#f8dfa1" stroke-width="3"/>
-        <circle cx="226" cy="51" r="20" fill="#f2e4be"/>
-        <path d="m226 44 7 5-3 8h-8l-3-8Zm-2-11 8 1-6 6-7-5Zm-15 12 5 4-2 8-5-3Zm34 3 2 7-6 5-2-7Zm-21 15h8l2 6h-12Z" fill="#2c4456"/>
-        <path d="m46 24 7 4m30-13-3 9m-14 25 7-3m122-25 5-6m28 5 7 3m21 13 6-5" stroke="#e4b45e" stroke-width="3"/>
-      </svg>
-      <h2><a href="https://as.com/futbol/internacional/boca-conquista-la-copa-argentina-f202612-n/">Boca Juniors win Copa Argentina</a></h2>
-      <p class="summary">Boca beat Platense 3–0 in the final.</p>
-    </article>
+      <div class="label">civilians killed in three days<br>of Russian strikes, AP reports</div>
+    </div>
+    <div class="kpi">
+      <div class="kicker"><span class="pin">2</span>UNITED STATES</div>
+      <div class="figure">
+        <span class="number">181,000</span>
+        <!-- A falling line of jobless claims -->
+        <svg viewBox="0 0 64 64" stroke="#16181B" stroke-width="3">
+          <path d="M8 6V56H60"/>
+          <path d="M14 14L26 26L34 21L52 44" stroke="#C83228" stroke-width="4.5"/>
+          <path d="M52 32V45H39" stroke="#C83228" stroke-width="4.5"/>
+        </svg>
+      </div>
+      <div class="label">weekly jobless claims,<br>the lowest since 1969</div>
+    </div>
+    <div class="kpi">
+      <div class="kicker"><span class="pin">3</span>AUSTRALIA</div>
+      <div class="figure">
+        <span class="number">40°C</span>
+        <!-- Sun and thermometer -->
+        <svg viewBox="0 0 64 64" stroke="#16181B" stroke-width="3">
+          <path d="M14 40V10a7 7 0 0 1 14 0V40a13 13 0 1 1-14 0Z"/>
+          <path d="M21 20V48" stroke="#C83228" stroke-width="6"/>
+          <circle cx="21" cy="49" r="6" fill="#C83228" stroke="none"/>
+          <circle cx="47" cy="21" r="8" stroke="#C83228"/>
+          <path d="M47 5V8M47 34V37M60 21H63M32 21H34M56 12L59 9M56 30L59 33M38 12L36 10" stroke="#C83228"/>
+        </svg>
+      </div>
+      <div class="label">forecast in western Sydney<br>as heatwave warnings spread</div>
+    </div>
   </section>
 
-  <footer><span>THE WORLD IN ONE DAY</span><span>REPORTING THROUGH <time datetime="2026-12-03T05:15:00Z">05:15 UTC</time></span></footer>
+  <div class="atlas">{{MAP}}</div>
+
+  <section class="key">
+    <div class="item">
+      <div class="kicker"><span class="pin">4</span>SAUDI ARABIA</div>
+      <p>Houthi missile<br>debris hurts<br>four in Riyadh</p>
+    </div>
+    <div class="item">
+      <div class="kicker"><span class="pin">5</span>SOUTH KOREA</div>
+      <p>Court upholds<br>ex-first lady’s<br>5-year term</p>
+    </div>
+    <div class="item">
+      <div class="kicker"><span class="pin">6</span>CHINA</div>
+      <p>North Korea’s<br>Kim wraps up<br>state visit</p>
+    </div>
+    <div class="item">
+      <div class="kicker"><span class="pin">7</span>WEST AFRICA</div>
+      <p>ECOWAS bloc<br>reports $873m<br>in unpaid dues</p>
+    </div>
+    <div class="item">
+      <div class="kicker"><span class="pin">8</span>SPACE</div>
+      <p>Europa Clipper<br>due to swing<br>past Earth</p>
+    </div>
+  </section>
+
+  <footer>
+    <span>Sources: AP · AAP · Al Jazeera · Yonhap · Reuters · Africanews · NASA</span>
+    <span>Thu 3 Dec 2026, as reported by 15:30 UTC</span>
+  </footer>
 </main>
 </body>
 </html>
