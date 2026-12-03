@@ -6,13 +6,19 @@ Entry for the [news-image-20261203 bounty](https://make.fun/bounty/news-image-20
 
 # The World in One Day
 
-A one-page front for Thursday 3 December 2026, as reported by 16:00 UTC, carrying 33 stories. The lead is Russia's strike on a Kyiv shopping mall. Below it are three number cards, a world map with 12 numbered pins and a 30-item "Dec 3 Global Wire". Pins 1–3 match the cards and pins 4–12 match wire items.
+An illustrated front page for Thursday 3 December 2026, as reported by 16:35 UTC, carrying 31 stories. A six-figure number strip sits above 13 illustrated stories (three large, ten small), a world map with pins 1–13, a numbered list of stories 14–31 and a "date check" strip of nearby events that did not happen on 3 December.
 
 - **entry.png**: the contest image, 1024 × 1024.
 - **broadsheet-2048.png**: the 2× render it is downsampled from.
-- **broadsheet.html**: the page template, with all printed copy.
-- **render.py**: draws the map, checks the layout and the source list, and writes both images.
-- **sources.csv**: the printed claim, source, date basis and link for all 33 stories.
+- **sources.csv**: all 31 stories, one row each. The page prints its story copy from this file. The `Date basis` and `How checked` columns say what each claim rests on.
+- **excluded.csv**: the events named in the date-check strip, with their dates and links.
+- **broadsheet.html**: the page template, with the masthead, number strip, legend and styles.
+- **art.py**: the 13 SVG illustrations.
+- **render.py**: builds the page, draws the map, checks the layout and the source list, and writes both images.
+
+## How the sources were checked
+
+Most links were read directly on 3 December. Some publishers refuse automated reading, so a few stories rest on a second-hand citation (a Wikipedia log or Just Security naming AP, Reuters or the BBC). The Brazil item rests on search summaries only and is printed as REPORTED. Counts were still moving when the page closed.
 
 ## Run
 

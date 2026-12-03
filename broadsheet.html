@@ -3,175 +3,159 @@
 <head>
 <meta charset="utf-8">
 <title>The World in One Day: Thursday 3 December 2026</title>
-<!-- Template: `python render.py` fills the map placeholder and writes the PNGs. -->
+<!-- Template: `python render.py` fills the {{...}} slots from sources.csv and excluded.csv. -->
 <style>
   @font-face { font-family: Newsreader; font-weight: 700;
     src: url(node_modules/@fontsource/newsreader/files/newsreader-latin-700-normal.woff2); }
   @font-face { font-family: Franklin; font-weight: 500;
     src: url(node_modules/@fontsource/libre-franklin/files/libre-franklin-latin-500-normal.woff2); }
+  @font-face { font-family: Franklin; font-weight: 700;
+    src: url(node_modules/@fontsource/libre-franklin/files/libre-franklin-latin-700-normal.woff2); }
   @font-face { font-family: Franklin; font-weight: 800;
     src: url(node_modules/@fontsource/libre-franklin/files/libre-franklin-latin-800-normal.woff2); }
 
-  :root { --paper: #F6F3EA; --ink: #16181B; --soft: #4A4C50; --rule: #BDB7A8; --accent: #C83228; }
+  :root { --paper: #F4F0E6; --card: #FFFFFF; --navy: #13233A; --soft: #46546A; --rule: #D3CBB8;
+    --red: #C8322B; --amber: #F6B84B; }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html, body { width: 1024px; height: 1024px; background: var(--paper); }
-  main { width: 1024px; height: 1024px; padding: 48px; display: flex; flex-direction: column;
-    color: var(--ink); font-family: Franklin, sans-serif; font-weight: 500;
-    font-kerning: normal; -webkit-font-smoothing: antialiased; }
+  main { width: 1024px; height: 1024px; overflow: hidden; color: var(--navy); font-family: Franklin, sans-serif;
+    font-weight: 500; font-kerning: normal; -webkit-font-smoothing: antialiased; position: relative; }
+  svg { display: block; }
 
-  .masthead { display: flex; justify-content: space-between; align-items: baseline;
-    border-top: 7px solid var(--ink); padding-top: 7px; }
-  .masthead span { font-weight: 800; font-size: 20px; letter-spacing: .09em; }
-  .masthead .date { font-size: 25px; letter-spacing: .04em; color: var(--accent); }
+  header { position: absolute; left: 0; top: 0; width: 1024px; height: 100px; background: var(--navy);
+    color: #fff; padding: 8px 14px 0; border-bottom: 4px solid var(--red); }
+  .eyebrow { display: flex; justify-content: space-between; font-weight: 800; font-size: 11.5px;
+    line-height: 15px; letter-spacing: .13em; white-space: nowrap; }
+  .eyebrow span:first-child { color: var(--amber); }
+  .eyebrow span:last-child { color: #C9D4E6; letter-spacing: .08em; }
+  h1 { font-family: Newsreader, serif; font-weight: 700; font-size: 60px; line-height: 55px;
+    letter-spacing: -.012em; white-space: nowrap; margin-top: 1px; }
+  .deck { font-size: 14px; line-height: 18px; color: #E4EAF4; white-space: nowrap; }
 
-  h1 { font-family: Newsreader, serif; font-weight: 700; font-size: 42px; line-height: 48px;
-    letter-spacing: -.016em; margin-top: 5px; white-space: nowrap; }
-  .deck { font-size: 18px; line-height: 23px; color: var(--soft); white-space: nowrap; }
-
-  .kpis { display: grid; grid-template-columns: 1fr 1.16fr 1fr; margin-top: 7px;
-    border-top: 2px solid var(--ink); border-bottom: 1px solid var(--rule); }
-  .kpi { padding: 5px 14px 0; height: 95px; }
+  .numbers { position: absolute; left: 14px; top: 104px; width: 996px; height: 66px;
+    border-bottom: 2px solid var(--navy); }
+  .numbers h3 { font-weight: 800; font-size: 9.5px; line-height: 13px; letter-spacing: .16em; color: var(--red); }
+  .kpis { display: grid; grid-template-columns: repeat(6, 1fr); }
+  .kpi { height: 50px; padding: 0 8px; }
   .kpi + .kpi { border-left: 1px solid var(--rule); }
   .kpi:first-child { padding-left: 0; }
-  .kpi:last-child { padding-right: 0; }
-  .kicker { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 15px;
-    line-height: 20px; letter-spacing: .06em; white-space: nowrap; }
-  .pin { display: inline-flex; flex: none; align-items: center; justify-content: center; width: 20px; height: 20px;
-    border-radius: 50%; background: var(--accent); color: #fff; font-size: 13px; line-height: 1; font-weight: 800;
-    letter-spacing: 0; }
-  .figure { display: flex; align-items: center; justify-content: space-between; height: 50px; }
-  .number { font-weight: 800; font-size: 44px; letter-spacing: -.035em; line-height: 1; }
-  .figure svg { width: 42px; height: 42px; flex: none; }
-  .label { font-size: 15px; line-height: 18px; white-space: nowrap; }
+  .kpi strong { display: block; font-weight: 800; font-size: 24px; line-height: 25px; letter-spacing: -.02em;
+    white-space: nowrap; margin-bottom: 1px; }
+  .kpi span { display: block; font-size: 10px; line-height: 11.5px; color: var(--soft); white-space: nowrap; }
+  .kpi sup { font-size: 9px; line-height: 0; font-weight: 800; color: var(--red); margin-left: 3px;
+    vertical-align: baseline; position: relative; top: -10px; letter-spacing: 0; }
 
-  .atlas { margin-top: 3px; width: 928px; height: 262px; }
-  .atlas svg { display: block; width: 928px; height: 262px; }
+  .row { position: absolute; left: 14px; width: 996px; display: grid; }
+  .heroes { top: 173px; height: 216px; grid-template-columns: repeat(3, 326px); column-gap: 9px; }
+  .row.first { top: 393px; }
+  .row.second { top: 556px; }
+  .row.first, .row.second { height: 158px; grid-template-columns: repeat(5, 193px); column-gap: 7.75px; }
+  .card { background: var(--card); border: 1px solid var(--rule); display: flex; flex-direction: column;
+    position: relative; overflow: hidden; }
+  .art { position: relative; height: 70px; flex: none; }
+  .hero .art { height: 99px; }
+  .art svg { width: 100%; height: 100%; }
+  .num { position: absolute; left: 4px; top: 4px; width: 19px; height: 19px; border-radius: 50%;
+    background: var(--navy); color: #fff; border: 1.5px solid #fff; font-weight: 800; font-size: 10.5px;
+    line-height: 16px; text-align: center; }
+  .hero .num { width: 25px; height: 25px; font-size: 14px; line-height: 22px; left: 6px; top: 6px; }
+  .metric { position: absolute; right: 0; top: 4px; background: var(--red); color: #fff; font-weight: 800;
+    font-size: 9.5px; line-height: 15px; padding: 0 6px; letter-spacing: .03em; white-space: nowrap; }
+  .hero .metric { font-size: 13px; line-height: 21px; padding: 0 9px; top: 7px; }
+  .body { flex: 1; display: flex; flex-direction: column; padding: 3px 6px 4px; min-height: 0; }
+  .hero .body { padding: 5px 9px 6px; }
+  .tag { font-weight: 800; font-size: 8.5px; line-height: 11px; letter-spacing: .1em; color: var(--red);
+    white-space: nowrap; }
+  .hero .tag { font-size: 10px; line-height: 13px; }
+  h2 { font-family: Newsreader, serif; font-weight: 700; font-size: 13.5px; line-height: 14px;
+    letter-spacing: -.005em; text-wrap: balance; }
+  .hero h2 { font-size: 21px; line-height: 22px; margin-top: 1px; }
+  .card p { font-size: 9.5px; line-height: 11px; color: var(--soft); margin-top: 2px; text-wrap: pretty; }
+  .card.hero p { font-size: 11px; line-height: 13.5px; margin-top: 3px; }
+  .foot { display: flex; justify-content: space-between; align-items: center; margin-top: auto; gap: 4px; }
+  .source { font-size: 8.5px; line-height: 11px; color: #6A7488; font-weight: 700; white-space: nowrap; }
+  .hero .source { font-size: 10px; }
+  .status { font-weight: 800; font-size: 7.5px; line-height: 11px; letter-spacing: .06em; padding: 0 4px;
+    border-radius: 2px; white-space: nowrap; }
+  .hero .status { font-size: 9px; line-height: 13px; padding: 0 5px; }
+  .confirmed { background: #1F6B46; color: #fff; }
+  .official { background: #2B568F; color: #fff; }
+  .reported { background: var(--amber); color: var(--navy); }
 
-  .wirehead { display: flex; justify-content: space-between; align-items: center; height: 25px; margin-top: 3px;
-    padding: 0 8px; background: var(--ink); color: var(--paper); font-weight: 800; letter-spacing: .08em; }
-  .wirehead span { font-size: 16px; }
-  .wirehead span + span { font-size: 12px; }
-  .columns { display: grid; grid-template-columns: repeat(3, 1fr); }
-  .column { padding: 0 9px; }
-  .column + .column { border-left: 1px solid var(--rule); }
-  .column:first-child { padding-left: 0; }
-  .column:last-child { padding-right: 0; }
-  .item { height: 38.6px; display: flex; align-items: center; }
-  .item + .item { border-top: 1px solid var(--rule); }
-  .item p { font-size: 14.5px; line-height: 17px; letter-spacing: -.004em; }
-  .item b { font-weight: 800; font-size: 12px; letter-spacing: .03em; color: var(--accent); white-space: nowrap;
-    margin-right: 2px; }
-  .item i { font-style: normal; font-size: 11.5px; color: var(--soft); white-space: nowrap; margin-left: 2px; }
-  .item .pin { width: 17px; height: 17px; font-size: 11px; margin-right: 4px; vertical-align: top; position: relative; top: 1px;
-    background: var(--ink); }
+  .panel { position: absolute; top: 720px; height: 248px; background: var(--card); border: 1px solid var(--rule); }
+  .panel h3 { height: 20px; background: var(--navy); color: #fff; font-weight: 800; font-size: 10.5px;
+    line-height: 20px; letter-spacing: .1em; padding: 0 8px; white-space: nowrap; }
+  .mappanel { left: 14px; width: 394px; }
+  .atlas { width: 392px; height: 206px; background: #E3EDF2; }
+  .atlas svg { width: 392px; height: 206px; }
+  .caption { font-size: 8.5px; line-height: 12px; padding: 3px 8px 0; color: var(--soft); white-space: nowrap; }
+  .listpanel { left: 415px; width: 595px; }
+  .list { display: grid; grid-template-rows: repeat(9, 25px); grid-auto-flow: column;
+    grid-template-columns: 1fr 1fr; column-gap: 10px; padding: 0 7px; }
+  .item { display: flex; gap: 5px; align-items: center; border-top: 1px solid #E8E2D3; min-width: 0; }
+  .item:nth-child(9n+1) { border-top: 0; }
+  .item .n { flex: none; width: 15px; height: 15px; border-radius: 50%; background: var(--navy); color: #fff;
+    font-weight: 800; font-size: 8.5px; line-height: 15px; text-align: center; }
+  .item p { font-size: 10px; line-height: 11.5px; }
+  .item .head { font-weight: 700; }
+  .item small { font-size: 8px; color: #6A7488; font-weight: 500; white-space: nowrap; }
+  .item small::before { content: ""; display: inline-block; width: 5px; height: 5px; margin: 0 3px 1px 2px;
+    border-radius: 1px; }
+  .item small.confirmed, .item small.official, .item small.reported { background: none; color: #6A7488; }
+  .item small.confirmed::before { background: #1F6B46; }
+  .item small.official::before { background: #2B568F; }
+  .item small.reported::before { background: #E09A1F; }
 
-  footer { margin-top: auto; border-top: 2px solid var(--ink); padding-top: 4px; display: flex;
-    justify-content: space-between; font-size: 12px; line-height: 15px; color: var(--soft); white-space: nowrap; }
-  svg { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+  .datecheck { position: absolute; left: 14px; top: 973px; width: 996px; height: 30px; background: var(--amber);
+    display: flex; align-items: center; gap: 8px; padding: 0 6px; white-space: nowrap; }
+  .datecheck h3 { font-weight: 800; font-size: 9px; line-height: 18px; letter-spacing: .02em; color: #fff;
+    background: var(--red); padding: 0 6px; }
+  .datecheck span { font-size: 9.1px; line-height: 14px; }
+  .datecheck b { font-weight: 800; }
+  .legend { position: absolute; left: 14px; top: 1007px; width: 996px; height: 13px; display: flex;
+    justify-content: space-between; font-size: 8.8px; line-height: 12px; color: var(--soft); white-space: nowrap; }
+  .legend b { font-weight: 800; color: var(--navy); }
 </style>
 </head>
 <body>
 <main>
-  <div class="masthead">
-    <span>THE WORLD IN ONE DAY</span>
-    <span class="date">THURSDAY 3 DECEMBER 2026</span>
+  <header>
+    <div class="eyebrow"><span>THE WORLD IN ONE DAY</span><span>31 STORIES DRAWN · SOURCES NAMED ON EVERY STORY · ALL TIMES UTC</span></div>
+    <h1>Thursday 3 December 2026</h1>
+    <div class="deck">Russia strikes a Kyiv mall, India votes to enlarge its parliament and the UN calls this El Niño the strongest on record.</div>
+  </header>
+
+  <section class="numbers">
+    <h3>THURSDAY IN NUMBERS</h3>
+    <div class="kpis">
+      <div class="kpi" data-story="5"><strong>181,000<sup>5</sup></strong><span>US weekly jobless claims,<br>lowest since May 1969</span></div>
+      <div class="kpi" data-story="3"><strong>+3.6°C<sup>3</sup></strong><span>Pacific heat above normal<br>forecast for Dec–Feb</span></div>
+      <div class="kpi" data-story="9"><strong>3,915<sup>9</sup></strong><span>missing in Nepal’s flood<br>now declared dead</span></div>
+      <div class="kpi" data-story="8"><strong>20,000+<sup>8</sup></strong><span>Gaza tents flooded or<br>damaged, officials there say</span></div>
+      <div class="kpi" data-story="10"><strong>$873M<sup>10</sup></strong><span>in member levies that<br>ECOWAS says are unpaid</span></div>
+      <div class="kpi" data-story="12"><strong>40°C<sup>12</sup></strong><span>Thursday’s forecast high<br>for western Sydney</span></div>
+    </div>
+  </section>
+
+  <section class="row heroes">{{HEROES}}</section>
+  <section class="row first">{{FIRST}}</section>
+  <section class="row second">{{SECOND}}</section>
+
+  <section class="panel mappanel">
+    <h3>THE DAY ON THE MAP</h3>
+    <div class="atlas">{{MAP}}</div>
+    <div class="caption">Pins match stories 1–13. Pin 13 marks the flyby, west of Africa (schematic).</div>
+  </section>
+  <section class="panel listpanel">
+    <h3>ALSO ON THURSDAY 3 DECEMBER · 18 MORE STORIES</h3>
+    <div class="list">{{LIST}}</div>
+  </section>
+
+  <div class="datecheck"><h3>DATE CHECK · THESE ARE NOT 3 DECEMBER</h3>{{EXCLUDED}}</div>
+  <div class="legend">
+    <span><b>CONFIRMED</b> settled by the body involved or officials · <b>OFFICIAL</b> an agency’s own release, data or forecast · <b>REPORTED</b> one outlet or one side’s account</span>
+    <span>As reported by {{CUTOFF}} UTC · links in sources.csv</span>
   </div>
-
-  <h1>Russia hits a Kyiv mall as daylight strikes mount</h1>
-  <p class="deck">At least four died there Thursday, a day after Russian strikes killed at least 24.</p>
-
-  <section class="kpis">
-    <div class="kpi">
-      <div class="kicker"><span class="pin">1</span>UKRAINE</div>
-      <div class="figure">
-        <span class="number">33+</span>
-        <!-- A struck shopping block -->
-        <svg viewBox="0 0 64 64" stroke="#16181B" stroke-width="3">
-          <path d="M6 58H58M10 58V26H30L26 36L36 40L32 26H54V58"/>
-          <path d="M18 36V42M18 48V52M46 36V42M46 48V52M28 58V48H36V58"/>
-          <path d="M32 18V4M22 20L14 10M42 20L50 10" stroke="#C83228" stroke-width="4"/>
-        </svg>
-      </div>
-      <div class="label">civilians killed in 3 days, AP reports</div>
-    </div>
-    <div class="kpi">
-      <div class="kicker"><span class="pin">2</span>UNITED STATES</div>
-      <div class="figure">
-        <span class="number">181,000</span>
-        <!-- A falling line of jobless claims -->
-        <svg viewBox="0 0 64 64" stroke="#16181B" stroke-width="3">
-          <path d="M8 6V56H60"/>
-          <path d="M14 14L26 26L34 21L52 44" stroke="#C83228" stroke-width="4.5"/>
-          <path d="M52 32V45H39" stroke="#C83228" stroke-width="4.5"/>
-        </svg>
-      </div>
-      <div class="label">weekly jobless claims, lowest since 1969</div>
-    </div>
-    <div class="kpi">
-      <div class="kicker"><span class="pin">3</span>AUSTRALIA</div>
-      <div class="figure">
-        <span class="number">40°C</span>
-        <!-- Sun and thermometer -->
-        <svg viewBox="0 0 64 64" stroke="#16181B" stroke-width="3">
-          <path d="M14 40V10a7 7 0 0 1 14 0V40a13 13 0 1 1-14 0Z"/>
-          <path d="M21 20V48" stroke="#C83228" stroke-width="6"/>
-          <circle cx="21" cy="49" r="6" fill="#C83228" stroke="none"/>
-          <circle cx="47" cy="21" r="8" stroke="#C83228"/>
-          <path d="M47 5V8M47 34V37M60 21H63M32 21H34M56 12L59 9M56 30L59 33M38 12L36 10" stroke="#C83228"/>
-        </svg>
-      </div>
-      <div class="label">forecast for western Sydney</div>
-    </div>
-  </section>
-
-  <div class="atlas">{{MAP}}</div>
-
-  <section class="wire">
-    <div class="wirehead"><span>DEC 3 GLOBAL WIRE</span><span>30 MORE STORIES · 4–12 ARE ON THE MAP</span></div>
-    <div class="columns">
-      <div class="column">
-        <div class="item"><p><span class="pin">4</span><b>SAUDI ARABIA</b> <span class="head">Houthi missile debris hurts four in Riyadh</span> <i>AJ</i></p></div>
-        <div class="item"><p><span class="pin">5</span><b>S. KOREA</b> <span class="head">Top court upholds ex-first lady’s 5-year term</span> <i>Yonhap</i></p></div>
-        <div class="item"><p><span class="pin">6</span><b>CHINA</b> <span class="head">North Korea’s Kim wraps up state visit</span> <i>Reuters</i></p></div>
-        <div class="item"><p><span class="pin">7</span><b>W. AFRICA</b> <span class="head">ECOWAS reports $873m in unpaid dues</span> <i>Africanews</i></p></div>
-        <div class="item"><p><span class="pin">8</span><b>SPACE</b> <span class="head">Europa Clipper due to swing past Earth</span> <i>NASA</i></p></div>
-        <div class="item"><p><span class="pin">9</span><b>INDIA</b> <span class="head">Upper house passes bill to enlarge parliament</span> <i>BBC</i></p></div>
-        <div class="item"><p><span class="pin">10</span><b>BRAZIL</b> <span class="head">Congress enacts public-security amendment</span> <i>G1</i></p></div>
-        <div class="item"><p><span class="pin">11</span><b>S. AFRICA</b> <span class="head">Ex-speaker’s graft verdict put off to January</span> <i>M&G</i></p></div>
-        <div class="item"><p><span class="pin">12</span><b>SPAIN</b> <span class="head">Conservatives and Vox open government talks</span> <i>G1</i></p></div>
-        <div class="item"><p><b>CLIMATE</b> <span class="head">UN: record-strength El Niño is already hurting</span> <i>UN News</i></p></div>
-      </div>
-      <div class="column">
-        <div class="item"><p><b>GERMANY</b> <span class="head">Russian envoy summoned over embassy damage</span> <i>BBC</i></p></div>
-        <div class="item"><p><b>EU · BORDERS</b> <span class="head">Justice ministers agree tighter Russian visas</span> <i>DW</i></p></div>
-        <div class="item"><p><b>UK · CYBER</b> <span class="head">Plan to bar schools, hospitals paying ransoms</span> <i>CNA</i></p></div>
-        <div class="item"><p><b>EU · TECH</b> <span class="head">Meta accused of failing to stop scam ads</span> <i>CNA</i></p></div>
-        <div class="item"><p><b>VATICAN</b> <span class="head">Abuse panel faults church’s help for survivors</span> <i>G1</i></p></div>
-        <div class="item"><p><b>RUSSIA–US</b> <span class="head">Moscow threatens tit-for-tat over held reporter</span> <i>G1</i></p></div>
-        <div class="item"><p><b>GAZA</b> <span class="head">Boy, 5, drowns as storm floods tent camps</span> <i>AJ</i></p></div>
-        <div class="item"><p><b>GAZA</b> <span class="head">Force expects up to 500 troops within 60 days</span> <i>G1</i></p></div>
-        <div class="item"><p><b>SAUDI–SYRIA</b> <span class="head">Syrian officers killed in naval exercise</span> <i>AJ</i></p></div>
-        <div class="item"><p><b>TURKEY</b> <span class="head">5.4 earthquake shakes central region</span> <i>G1</i></p></div>
-      </div>
-      <div class="column">
-        <div class="item"><p><b>NEPAL</b> <span class="head">3,915 missing in August flood declared dead</span> <i>DW</i></p></div>
-        <div class="item"><p><b>AUSTRALIA</b> <span class="head">Spy agency warns of Bondi copycat attack risk</span> <i>ABC</i></p></div>
-        <div class="item"><p><b>S. KOREA · FX</b> <span class="head">Won hits a 26-month high on the dollar</span> <i>Yonhap</i></p></div>
-        <div class="item"><p><b>AUTOS</b> <span class="head">Hyundai completes EV-only plant in Ulsan</span> <i>Yonhap</i></p></div>
-        <div class="item"><p><b>CULTURE</b> <span class="head">North Korean taekwon-do joins UNESCO list</span> <i>Yonhap</i></p></div>
-        <div class="item"><p><b>AI · CHIPS</b> <span class="head">Nvidia chief faces US Senate on China claims</span> <i>CNA</i></p></div>
-        <div class="item"><p><b>CRYPTO</b> <span class="head">Bitcoin falls 13% at one point on encryption fears</span> <i>DW</i></p></div>
-        <div class="item"><p><b>CANADA</b> <span class="head">Food prices seen up 1.5–3.5% in 2027</span> <i>CBC</i></p></div>
-        <div class="item"><p><b>GOLF</b> <span class="head">Five share first-round Australian Open lead</span> <i>BBC</i></p></div>
-        <div class="item"><p><b>FOOTBALL</b> <span class="head">Barcelona’s Yamal out until the new year</span> <i>BBC</i></p></div>
-      </div>
-    </div>
-  </section>
-
-  <footer>
-    <span>AJ Al Jazeera · M&amp;G Mail &amp; Guardian · G1 Globo · cards: AP, AAP · links: sources.csv</span>
-    <span>Thu 3 Dec 2026, as reported by 16:00 UTC</span>
-  </footer>
 </main>
 </body>
 </html>

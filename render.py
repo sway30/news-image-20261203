@@ -1,44 +1,40 @@
-"""Draw the world map into broadsheet.html, check the layout and render the PNGs.
+"""Build the front page from sources.csv, check the layout and render the PNGs.
+
+Every printed story comes from sources.csv, so the page and the source list cannot drift apart.
 
 Setup: npm install --ignore-scripts --no-package-lock
        pip install playwright pillow && playwright install chromium
 """
 
 import csv
+import html
 import json
 import math
+from datetime import date
 from pathlib import Path
 
 from PIL import Image
 from playwright.sync_api import sync_playwright
 
+from art import scene
+
 ROOT = Path(__file__).resolve().parent
 SIZE = 1024
 SCALE = 2
-MAP_WIDTH, MAP_HEIGHT = 928, 262
-NORTH, SOUTH = 74.0, -56.5
-# The map may be widened this much beyond true Natural Earth proportions to fill its band.
-MAX_STRETCH = 1.25
+EDITION_DAY = date(2026, 12, 3)
+CUTOFF = "16:35"
+MAP_WIDTH, MAP_HEIGHT = 392, 206
+NORTH, SOUTH = 80.0, -57.0
+# The map may be widened this much beyond true Natural Earth proportions to fill its panel.
+MAX_STRETCH = 1.2
+STATUSES = {"CONFIRMED", "OFFICIAL", "REPORTED"}
 
-# Countries named by a pin are tinted.
-FOCUS = {"Ukraine", "United States of America", "Australia", "Saudi Arabia",
-         "South Korea", "China", "Nigeria", "India", "Brazil", "South Africa", "Spain"}
+# Countries tinted because a numbered story happens in them.
+FOCUS = {"Ukraine", "India", "Iran", "United States of America", "Belgium", "South Korea", "Nepal",
+         "Nigeria", "Brazil", "Australia"}
 
-# number: (longitude, latitude, pin offset in map pixels from that point)
-PINS = {
-    1: (30.5, 50.4, 14, -12),    # Kyiv
-    2: (-98.0, 39.0, 0, 0),      # United States
-    3: (150.9, -33.8, 24, 0),    # western Sydney
-    4: (46.7, 24.7, 10, 24),     # Riyadh
-    5: (127.0, 37.5, 34, 4),     # Seoul
-    6: (117.2, 39.1, -8, -30),   # Tianjin
-    7: (7.5, 9.1, -14, 18),      # Abuja, ECOWAS seat
-    8: (0.0, 0.0, 0, 0),         # placed on the flyby arc below
-    9: (77.2, 28.6, 0, 6),       # New Delhi
-    10: (-47.9, -15.8, 0, 0),    # Brasilia
-    11: (28.2, -25.7, 0, 0),     # Pretoria
-    12: (-3.7, 40.4, -20, -8),   # Madrid
-}
+# Pin offsets in map pixels, to pull apart places that sit close together.
+OFFSETS = {1: (9, -17), 2: (-5, 22), 4: (-3, 19), 6: (-14, -15), 7: (13, -14), 8: (-14, 15), 9: (15, -15)}
 
 
 def natural_earth(lon, lat):
@@ -100,46 +96,88 @@ def country_paths():
         yield name, "".join(path(ring(indexes), close=True) for polygon in polygons for indexes in polygon)
 
 
-def draw_map():
+def draw_map(stories):
     parts = [f'<svg viewBox="0 0 {MAP_WIDTH} {MAP_HEIGHT}">']
-    # Latitude and longitude rules.
-    for lat in (-40, -20, 0, 20, 40, 60):
-        width = 1.4 if lat == 0 else 0.8
-        parts.append(f'<path d="{path([(lon, lat) for lon in range(-180, 181, 5)])}" '
-                     f'stroke="#D5CFC0" stroke-width="{width}"/>')
-    for lon in range(-150, 151, 30):
-        parts.append(f'<path d="{path([(lon, lat) for lat in range(int(SOUTH), int(NORTH) + 1, 4)])}" '
-                     'stroke="#DFD9CB" stroke-width="0.8"/>')
+    parts.append(f'<path d="{path([(lon, 0) for lon in range(-180, 181, 5)])}" fill="none" stroke="#B9CCD8" '
+                 'stroke-width="0.8" stroke-dasharray="3 3"/>')
     found = set()
     for name, outline in country_paths():
-        fill = "#E49A8F" if name in FOCUS else "#C9C2B0"
         found.add(name)
-        parts.append(f'<path d="{outline}" fill="{fill}" stroke="#F6F3EA" stroke-width="0.7"/>')
+        fill = "#E8A59B" if name in FOCUS else "#BDB6A3"
+        parts.append(f'<path d="{outline}" fill="{fill}" stroke="#F7F4EC" stroke-width="0.4"/>')
     if FOCUS - found:
         raise ValueError(f"Countries missing from the atlas: {FOCUS - found}")
-
-    # Europa Clipper's swing past Earth, drawn schematically over the empty eastern Pacific.
-    start, bend, end = project(-150, -38), project(-112, -24), project(-142, 8)
-    parts.append('<path d="M{:.1f} {:.1f} Q{:.1f} {:.1f} {:.1f} {:.1f}" stroke="#C83228" '
-                 'stroke-width="2.6" stroke-dasharray="2 7"/>'.format(*start, *bend, *end))
-    x, y = end
-    parts.append(f'<path d="M{x + 1:.1f} {y + 13:.1f} L{x:.1f} {y:.1f} L{x + 13:.1f} {y + 3:.1f}" '
-                 'stroke="#C83228" stroke-width="2.6"/>')
-
-    # Pin 8 sits on the trajectory itself.
-    mid = [0.25 * a + 0.5 * b + 0.25 * c for a, b, c in zip(start, bend, end)]
-    for number, (lon, lat, dx, dy) in PINS.items():
-        x, y = tuple(mid) if number == 8 else project(lon, lat)
+    for row in stories:
+        number = int(row["Number"])
+        if row["Slot"] == "list":
+            continue
+        x, y = project(float(row["Lon"]), float(row["Lat"]))
+        dx, dy = OFFSETS.get(number, (0, 0))
         px, py = x + dx, y + dy
         if dx or dy:
-            parts.append(f'<path d="M{x:.1f} {y:.1f} L{px:.1f} {py:.1f}" stroke="#16181B" stroke-width="1.8"/>'
-                         f'<circle cx="{x:.1f}" cy="{y:.1f}" r="3.2" fill="#16181B"/>')
-        parts.append(f'<circle class="marker" cx="{px:.1f}" cy="{py:.1f}" r="15" fill="#C83228" '
-                     'stroke="#F6F3EA" stroke-width="2.5"/>'
-                     f'<text x="{px:.1f}" y="{py + 6.8:.1f}" text-anchor="middle" fill="#fff" '
-                     f'font-family="Franklin" font-weight="800" font-size="19">{number}</text>')
+            parts.append(f'<path d="M{x:.1f} {y:.1f} L{px:.1f} {py:.1f}" stroke="#13233A" stroke-width="1"/>'
+                         f'<circle cx="{x:.1f}" cy="{y:.1f}" r="1.8" fill="#13233A"/>')
+        parts.append(f'<circle class="marker" cx="{px:.1f}" cy="{py:.1f}" r="8" fill="#C8322B" '
+                     'stroke="#FFFFFF" stroke-width="1.4"/>'
+                     f'<text x="{px:.1f}" y="{py + 3.3:.1f}" text-anchor="middle" fill="#fff" '
+                     f'font-family="Franklin" font-weight="800" font-size="9.5">{number}</text>')
     parts.append("</svg>")
     return "".join(parts)
+
+
+def card(row):
+    number = int(row["Number"])
+    text = {key: html.escape(value) for key, value in row.items()}
+    status = text["Status"].lower()
+    return (f'<article class="card {"hero" if row["Slot"] == "hero" else "medium"}" data-number="{number}">'
+            f'<div class="art">{scene(number)}<span class="num">{number}</span>'
+            f'<span class="metric">{text["Metric"]}</span></div>'
+            f'<div class="body"><div class="tag">{text["Tag"]}</div>'
+            f'<h2>{text["Printed claim"]}</h2><p>{text["Deck"]}</p>'
+            f'<div class="foot"><span class="source">{text["Source"]}</span>'
+            f'<span class="status {status}">{text["Status"]}</span></div></div></article>')
+
+
+def list_item(row):
+    text = {key: html.escape(value) for key, value in row.items()}
+    return (f'<div class="item" data-number="{text["Number"]}"><span class="n">{text["Number"]}</span>'
+            f'<p><span class="head">{text["Printed claim"]}</span> '
+            f'<small class="{text["Status"].lower()}">{text["Source"]}</small></p></div>')
+
+
+def excluded_strip(rows):
+    days = {}
+    for row in rows:
+        days.setdefault(date.fromisoformat(row["Date"]), []).append(html.escape(row["Printed claim"]))
+    return "".join(f'<span><b>{day.day} {day:%b}</b> {"; ".join(claims)}</span>' for day, claims in sorted(days.items()))
+
+
+def read_csv(name):
+    with open(ROOT / name, newline="", encoding="utf-8") as handle:
+        return list(csv.DictReader(handle))
+
+
+def check_sources(stories, excluded):
+    """Thirty-one stories, numbered in order, each with a source, a status and a link."""
+    problems = []
+    if [row["Number"] for row in stories] != [str(number) for number in range(1, 32)]:
+        problems.append("sources.csv must hold stories 1 to 31 in order")
+    slots = [row["Slot"] for row in stories]
+    if slots != ["hero"] * 3 + ["card"] * 10 + ["list"] * 18:
+        problems.append("Slots must be 3 heroes, 10 cards, 18 list items")
+    for row in stories:
+        needed = ["Tag", "Printed claim", "Source", "Date basis", "How checked", "URL"]
+        needed += [] if row["Slot"] == "list" else ["Deck", "Metric", "Lon", "Lat"]
+        problems += [f'Story {row["Number"]} lacks {field}' for field in needed if not row[field]]
+        if row["Status"] not in STATUSES:
+            problems.append(f'Story {row["Number"]} has status {row["Status"]!r}')
+        if not row["URL"].startswith("https://"):
+            problems.append(f'Story {row["Number"]} has no https link')
+    if len({row["Printed claim"] for row in stories}) != len(stories):
+        problems.append("Two stories share a headline")
+    problems += [f'Excluded event is not before the edition day: {row["Printed claim"]}'
+                 for row in excluded if date.fromisoformat(row["Date"]) >= EDITION_DAY]
+    return problems
 
 
 LAYOUT_CHECK = """
@@ -147,104 +185,119 @@ LAYOUT_CHECK = """
     const problems = [];
     const all = selector => [...document.querySelectorAll(selector)];
     const box = element => element.getBoundingClientRect();
-    const overlaps = (a, b, slack = 0.5) => a.left < b.right - slack && a.right > b.left + slack &&
+    const overlaps = (a, b, slack) => a.left < b.right - slack && a.right > b.left + slack &&
         a.top < b.bottom - slack && a.bottom > b.top + slack;
-    for (const font of ['700 20px Newsreader', '500 20px Franklin', '800 20px Franklin'])
-        if (!document.fonts.check(font)) problems.push('Font not loaded: ' + font);
     if ([...document.fonts].some(face => face.status !== 'loaded')) problems.push('A font face failed to load');
+    const counts = {'.kpi': 6, '.card.hero': 3, '.card.medium': 10, '.item': 18, '.marker': 13, '.card svg': 13};
+    for (const [selector, expected] of Object.entries(counts))
+        if (all(selector).length !== expected) problems.push(selector + ': ' + all(selector).length);
+    const numbers = all('[data-number]').map(e => Number(e.dataset.number));
+    if (numbers.some((value, index) => value !== index + 1)) problems.push('Story numbers out of order: ' + numbers);
 
-    const headline = document.querySelector('h1');
-    const words = headline.textContent.trim().split(/\\s+/).length;
-    if (words > 9) problems.push('Headline has ' + words + ' words');
-    if (headline.scrollWidth > headline.clientWidth || box(headline).height > 50) problems.push('Headline exceeds one line');
-    const deck = document.querySelector('.deck');
-    if (deck.scrollWidth > deck.clientWidth || box(deck).height > 24) problems.push('Deck exceeds one line');
-    if (all('.kpi').length !== 3 || all('.item').length !== 30) problems.push('Card count');
-    for (const item of all('.item'))
-        if (box(item.querySelector('p')).height > 35) problems.push('Wire item over two lines: ' + item.textContent);
-    if (all('.marker').length !== 12) problems.push('Pin count');
+    const lines = element => {
+        const range = new Range();
+        range.selectNodeContents(element);
+        return new Set([...range.getClientRects()].map(r => Math.round(r.top))).size;
+    };
+    const limit = (selector, most) => {
+        for (const element of all(selector))
+            if (lines(element) > most) problems.push(selector + ' over ' + most + ' lines: ' + element.textContent);
+    };
+    limit('h1', 1); limit('.deck', 1); limit('.hero h2', 2); limit('.hero p', 2);
+    limit('.card.medium h2', 3); limit('.card.medium p', 3); limit('.tag', 1); limit('.source', 1);
+    for (const item of all('.item p'))
+        if (box(item).height > 24) problems.push('List item over two lines: ' + item.textContent);
 
-    // Every run of text stays inside the 48px margin and inside its own panel, on the intended lines.
+    // Nothing is clipped: no box holds more than it can show.
+    for (const element of all('header, .numbers, .kpi, .card, .body, .panel, .list, .item, .datecheck, .legend, .caption'))
+        if (element.scrollHeight > element.clientHeight + 1 || element.scrollWidth > element.clientWidth + 1)
+            problems.push('Overflow in ' + element.className + ': ' + element.textContent.trim().slice(0, 60));
+
     const walker = document.createTreeWalker(document.querySelector('main'), NodeFilter.SHOW_TEXT);
     const runs = [];
+    const holders = 'header, .kpi, .numbers, .metric, .num, .body, .item, .caption, .panel, .datecheck, .legend';
     while (walker.nextNode()) {
         const node = walker.currentNode, parent = node.parentElement;
         if (!node.textContent.trim() || parent.closest('svg')) continue;
         const range = new Range();
         range.selectNodeContents(node);
-        const rects = [...range.getClientRects()];
-        const panel = box(parent.closest('.kpi, .item, .masthead, .wirehead, footer, main'));
-        for (const r of rects) {
-            if (r.left < 47 || r.right > 977 || r.top < 40 || r.bottom > 977)
-                problems.push('Outside the margin: ' + node.textContent);
-            if (r.left < panel.left - 1 || r.right > panel.right + 1 || r.bottom > panel.bottom + 1)
-                problems.push('Outside its panel: ' + node.textContent);
+        const holder = box(parent.closest(holders));
+        for (const r of range.getClientRects()) {
+            if (r.left < 0 || r.right > 1024 || r.top < 0 || r.bottom > 1024.5)
+                problems.push('Off the page: ' + node.textContent);
+            if (r.left < holder.left - 1 || r.right > holder.right + 1 || r.bottom > holder.bottom + 1.5)
+                problems.push('Outside its box: ' + node.textContent);
+            runs.push({r, parent, text: node.textContent});
         }
-        if (parent.closest('.kpi, .masthead, .wirehead, footer, b, i') && rects.length > 1)
-            problems.push('Unplanned wrap: ' + node.textContent);
-        runs.push(...rects.map(r => ({r, text: node.textContent, parent})));
     }
     for (let i = 0; i < runs.length; ++i)
-        for (let j = i + 1; j < runs.length; ++j)
-            // Serif line boxes are taller than their leading, so lines of one block may touch.
-            if (runs[i].parent !== runs[j].parent && !(runs[i].parent.closest('.item') &&
-                    runs[i].parent.closest('.item') === runs[j].parent.closest('.item')) && overlaps(runs[i].r, runs[j].r, 2))
-                problems.push('Text collision: ' + runs[i].text + ' / ' + runs[j].text);
+        for (let j = i + 1; j < runs.length; ++j) {
+            const a = runs[i], b = runs[j];
+            // Line boxes of one paragraph or headline are taller than their leading.
+            const block = e => e.closest('h1, h2, p, .kpi span, .kpi strong');
+            if (a.parent === b.parent || (block(a.parent) && block(a.parent) === block(b.parent))) continue;
+            if (overlaps(a.r, b.r, 2)) problems.push('Text collision: ' + a.text + ' / ' + b.text);
+        }
 
-    for (const figure of all('.figure'))
-        if (box(figure.querySelector('.number')).right + 8 > box(figure.querySelector('svg')).left)
-            problems.push('Number crowds its icon: ' + figure.textContent.trim());
+    for (const art of all('.art'))
+        if (overlaps(box(art.querySelector('.num')), box(art.querySelector('.metric')), 0))
+            problems.push('Number meets metric pill: ' + art.textContent);
     const markers = all('.marker').map(box), atlas = box(document.querySelector('.atlas'));
-    for (let i = 0; i < markers.length; ++i) {
-        const m = markers[i];
+    markers.forEach((m, i) => {
         if (m.left < atlas.left || m.right > atlas.right || m.top < atlas.top || m.bottom > atlas.bottom)
             problems.push('Pin outside map: ' + (i + 1));
-        for (let j = i + 1; j < markers.length; ++j)
-            if (overlaps(m, markers[j])) problems.push('Pins collide: ' + (i + 1) + '/' + (j + 1));
-    }
-    const blocks = all('.masthead, h1, .deck, .kpis, .atlas, .wire, footer').map(box);
-    for (let i = 1; i < blocks.length; ++i)
-        if (blocks[i].top < blocks[i - 1].bottom - 0.5) problems.push('Section ' + i + ' overlaps the one above');
-    if (blocks.at(-1).bottom > 976.5) problems.push('Page overflows: ' + blocks.at(-1).bottom);
+        markers.slice(i + 1).forEach((other, j) => {
+            if (overlaps(m, other, 0.5)) problems.push('Pins collide: ' + (i + 1) + '/' + (i + j + 2));
+        });
+    });
+    const stack = all('header, .numbers, .heroes, .first, .second, .mappanel, .datecheck, .legend').map(box);
+    for (let i = 1; i < stack.length; ++i)
+        if (stack[i].top < stack[i - 1].bottom - 0.5) problems.push('Section ' + i + ' overlaps the one above');
     return problems;
 }
 """
 
 
-def check_sources(headlines):
-    """Every wire headline has its own row in sources.csv, and the three cards have theirs."""
-    with open(ROOT / "sources.csv", newline="", encoding="utf-8") as handle:
-        rows = list(csv.DictReader(handle))
-    claims = [row["Printed claim"] for row in rows if row["Section"] == "Wire"]
-    problems = [f"No source row for: {text}" for text in headlines if text not in claims]
-    problems += [f"Source row not printed: {text}" for text in claims if text not in headlines]
-    if len(rows) - len(claims) != 3:
-        problems.append("sources.csv needs three card rows")
-    return problems
+def build_page(stories, excluded):
+    cards = [card(row) for row in stories if row["Slot"] != "list"]
+    slots = {
+        "HEROES": "".join(cards[:3]),
+        "FIRST": "".join(cards[3:8]),
+        "SECOND": "".join(cards[8:]),
+        "MAP": draw_map(stories),
+        "LIST": "".join(list_item(row) for row in stories if row["Slot"] == "list"),
+        "EXCLUDED": excluded_strip(excluded),
+        "CUTOFF": CUTOFF,
+    }
+    page = (ROOT / "broadsheet.html").read_text(encoding="utf-8").replace("<head>", '<head>\n<base href="../">')
+    for name, value in slots.items():
+        page = page.replace("{{" + name + "}}", value)
+    return page
 
 
 def render():
     build = ROOT / "build"
     build.mkdir(exist_ok=True)
-    template = (ROOT / "broadsheet.html").read_text(encoding="utf-8")
+    stories, excluded = read_csv("sources.csv"), read_csv("excluded.csv")
+    problems = check_sources(stories, excluded)
     page_file = build / "page.html"
-    page_file.write_text(template.replace("<head>", '<head>\n<base href="../">').replace("{{MAP}}", draw_map()),
-                         encoding="utf-8")
+    page_file.write_text(build_page(stories, excluded), encoding="utf-8")
     large = ROOT / "broadsheet-2048.png"
     with sync_playwright() as playwright:
         browser = playwright.chromium.launch()
         page = browser.new_page(viewport={"width": SIZE, "height": SIZE}, device_scale_factor=SCALE)
         page.goto(page_file.as_uri())
         page.evaluate("document.fonts.ready")
-        problems = page.evaluate(LAYOUT_CHECK)
-        problems += check_sources(page.eval_on_selector_all(".item .head", "nodes => nodes.map(n => n.textContent)"))
+        problems += page.evaluate(LAYOUT_CHECK)
         page.screenshot(path=str(large))
         browser.close()
 
     # The contest caps entries at 1024 pixels, so supersample down from the 2x render.
     entry = ROOT / "entry.png"
     with Image.open(large) as image:
-        image.convert("RGB").resize((SIZE, SIZE), Image.Resampling.LANCZOS).save(entry, optimize=True)
+        small = image.convert("RGB").resize((SIZE, SIZE), Image.Resampling.LANCZOS)
+        small.save(entry, optimize=True)
+        small.resize((300, 300), Image.Resampling.LANCZOS).save(build / "thumb-300.png")
     if entry.stat().st_size > 1024**2:
         problems.append("entry.png exceeds 1 MiB")
     for output in (large, entry):
