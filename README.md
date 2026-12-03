@@ -1,3 +1,9 @@
+[![make.fun](https://make.fun/badge/news-image-20261203.svg)](https://make.fun/bounty/news-image-20261203)
+[![Rank](https://make.fun/badge/news-image-20261203/sway30/news-image-20261203/rank.svg)](https://make.fun/bounty/news-image-20261203)
+[![Reward](https://make.fun/badge/news-image-20261203/sway30/news-image-20261203/reward.svg)](https://make.fun/bounty/news-image-20261203)
+
+Entry for the [news-image-20261203 bounty](https://make.fun/bounty/news-image-20261203) on make.fun.
+
 # The World in One Day
 
 An illustrated early edition for Thursday 3 December 2026, with a 02:40 UTC editorial cutoff. The 48 stories span eight geographic desks and two cross-regional desks for science and markets/sport. Map numbers refer to the illustrated cards. Pins locate a story’s setting or its reporting dateline.
